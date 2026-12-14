@@ -1,0 +1,913 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>尚硅谷 langgraph | 01. LangGraph基础入门 | Darlingの妙妙屋</title><meta name="author" content="Darling"><meta name="copyright" content="Darling"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="1. LangGraph总览LangGraph 运行时底层基于自研的 Pregel 运行时，其核心思想借鉴了 Google Pregel 计算模型，用于组织和执行复杂的图计算流程。 1.0. LangGraph和LangChain的版本迭代及定位LangChain 1.x 的定位发生了明显变化：旧式 Chain、Retriever、Memory 等组件被迁移至 langchain-classic；">
+<meta property="og:type" content="article">
+<meta property="og:title" content="尚硅谷 langgraph | 01. LangGraph基础入门">
+<meta property="og:url" content="https://darling-123456.github.io/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/index.html">
+<meta property="og:site_name" content="Darlingの妙妙屋">
+<meta property="og:description" content="1. LangGraph总览LangGraph 运行时底层基于自研的 Pregel 运行时，其核心思想借鉴了 Google Pregel 计算模型，用于组织和执行复杂的图计算流程。 1.0. LangGraph和LangChain的版本迭代及定位LangChain 1.x 的定位发生了明显变化：旧式 Chain、Retriever、Memory 等组件被迁移至 langchain-classic；">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://darling-123456.github.io/img/455.jpg">
+<meta property="article:published_time" content="2026-10-08T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T09:14:08.485Z">
+<meta property="article:author" content="Darling">
+<meta property="article:tag" content="agent">
+<meta property="article:tag" content="langgraph">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://darling-123456.github.io/img/455.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "尚硅谷 langgraph | 01. LangGraph基础入门",
+  "url": "https://darling-123456.github.io/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/",
+  "image": "https://darling-123456.github.io/img/455.jpg",
+  "datePublished": "2026-10-08T10:00:00.000Z",
+  "dateModified": "2026-12-14T09:14:08.485Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Darling",
+      "url": "https://darling-123456.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://darling-123456.github.io/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":-1,"unescape":true,"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: true
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":50,"languages":{"author":"作者: Darling","link":"链接: ","source":"来源: Darlingの妙妙屋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '尚硅谷 langgraph | 01. LangGraph基础入门',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+  window.addEventListener('load', preloader.endLoading)
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">458</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">70</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">31</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 休闲</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐汇</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片墙</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影集</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于我</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/455.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/test.jpg" alt="Logo"><span class="site-name">Darlingの妙妙屋</span></a><a class="nav-page-title" href="/"><span class="site-name">尚硅谷 langgraph | 01. LangGraph基础入门</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 休闲</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐汇</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片墙</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影集</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于我</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">尚硅谷 langgraph | 01. LangGraph基础入门</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-10-08T10:00:00.000Z" title="发表于 2026-10-08 18:00:00">2026-10-08</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-14T09:14:08.485Z" title="更新于 2026-12-14 17:14:08">2026-12-14</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/langgraph/">langgraph</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">11.6k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>44分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="1-LangGraph总览"><a href="#1-LangGraph总览" class="headerlink" title="1. LangGraph总览"></a>1. LangGraph总览</h1><p>LangGraph 运行时底层基于自研的 Pregel 运行时，其核心思想借鉴了 Google Pregel 计算模型，用于组织和执行复杂的图计算流程。</p>
+<h2 id="1-0-LangGraph和LangChain的版本迭代及定位"><a href="#1-0-LangGraph和LangChain的版本迭代及定位" class="headerlink" title="1.0. LangGraph和LangChain的版本迭代及定位"></a>1.0. <code>LangGraph</code>和<code>LangChain</code>的版本迭代及定位</h2><p><strong>LangChain 1.x</strong> 的定位发生了明显变化：旧式 Chain、Retriever、Memory 等组件被迁移至 langchain-classic；LCEL 保留为 langchain-core 的底层组合机制，但不再是主要开发入口。</p>
+<p><strong>LangChain 1.x</strong> 现在聚焦于 Agent 开发，核心入口是 create_agent，围绕 Agent 提供模型、工具、消息、结构化输出、Middleware&#96; 和记忆管理等高层抽象。</p>
+<p><strong>LangGraph</strong> 是更底层的编排框架与 Agent Runtime，负责复杂工作流和有状态 Agent 的执行，提供持久化、流式输出、Durable Execution、Human-in-the-loop 等运行时能力。create_agent 底层基于 LangGraph&#96; 实现。</p>
+<p>二者的定位对比如下：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>LangChain</th>
+<th>LangGraph</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定位</td>
+<td>Agent 高层开发框架</td>
+<td>底层编排框架 &amp; Agent Runtime</td>
+</tr>
+<tr>
+<td>核心入口</td>
+<td><code>create_agent</code></td>
+<td><code>StateGraph</code> &#x2F; <code>@entrypoint</code></td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>结构直接的 Agent 应用</td>
+<td>复杂工作流、持久化状态、长时间运行、人工介入</td>
+</tr>
+<tr>
+<td>流程控制</td>
+<td>Agent 循环自动管理</td>
+<td>精细控制节点、边、条件分支</td>
+</tr>
+<tr>
+<td>学习成本</td>
+<td>较低</td>
+<td>较高</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><code>LangChain</code> 提供易于使用的 Agent 高层抽象，<code>LangGraph</code> 提供可靠、可持久化且可精细控制的底层执行能力。</p>
+</blockquote>
+<p>对于大多数 Agent 项目，从 LangChain 的 create_agent 开始即可；需要复杂工作流编排、确定性步骤与 Agent 步骤混合、长时间运行或底层状态控制时，再引入 LangGraph。</p>
+<p><img src="/assets/ChatGPT_18_25_23.png" alt="ChatGPT Image 2026年6月25日 18_25_23"></p>
+<h2 id="1-1-构成图的基本要素"><a href="#1-1-构成图的基本要素" class="headerlink" title="1.1. 构成图的基本要素"></a>1.1. 构成图的基本要素</h2><p>LangGraph 运行时主要由三个基本要素构成：State（状态）、Node（节点） 和 Edge（边）</p>
+<p>State（状态）：LangGraph 运行过程中的共享数据结构，用于表示应用在某一时刻的状态快照。它承载了图运行所需的上下文信息、中间结果和后续节点需要读取的数据，是节点之间传递信息的核心载体。它与我们在学习 LangChain Agent 时使用的 State 是同一概念。</p>
+<p>Node（节点）：LangGraph 中的具体执行单元，通常实现为一个函数。节点会读取当前 State，执行相应的业务逻辑，并返回对 State 的局部更新。节点本身并不直接修改全局状态，状态的合并与提交由运行时统一完成。</p>
+<p>Edges（边）：用于定义节点之间的流转关系，决定一个节点执行完成后下一步应该进入哪个节点。Edge 可以是固定流转，也可以根据当前 State 进行条件判断，从而实现分支、循环等复杂控制流程。</p>
+<p>下图展示了一个非常简单的运行图，只有两个计算节点，其拓扑结构为</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">START --&gt; node_1 --&gt; node_2 --&gt; END</span><br></pre></td></tr></table></figure>
+
+<p>如下图所示</p>
+<p><img src="/assets/image-20260521155704139.png" alt="image-20260521155704139"></p>
+<h2 id="1-2-图运行过程"><a href="#1-2-图运行过程" class="headerlink" title="1.2. 图运行过程"></a>1.2. 图运行过程</h2><p>LangGraph 的图运行过程基于 Superstep（超步） 来组织和推进。Superstep 可以理解为图运行过程中的一次”单步循环”。一次图运行过程从开始到结束，就是由一系列连续的 Superstep 串联而成。</p>
+<p>下文以 <strong>node_1执行完毕后的Superstep</strong> 为例说明。</p>
+<p>每个 Superstep 通常可以分为三个阶段：</p>
+<ol>
+<li>计划&#x2F;路由阶段（Plan &#x2F; Routing）：根据当前的 State（状态） 和 Edge（边） 的逻辑，确定本轮超步中应该被执行的节点。</li>
+</ol>
+<p><img src="/assets/image-20260521160436752.png" alt="image-20260521160436752"></p>
+<ol start="2">
+<li>执行阶段（Execution）：运行本轮被选中的节点。如果本轮有多个节点同时被触发，它们会并行执行。每个节点都会基于本轮开始时的状态快照进行计算，并输出各自对状态的局部更新。在本阶段中，一个节点产生的更新不会立即被其他节点读取到。</li>
+</ol>
+<p><img src="/assets/image-20260521160523119.png" alt="image-20260521160523119"></p>
+<ol start="3">
+<li>状态更新&#x2F;提交阶段（Update &#x2F; Commit）：当本轮所有节点都执行完成后，LangGraph 会将它们的输出统一合并到 State 中，生成新的状态快照。这个新状态会作为下一轮 Superstep 的输入。</li>
+</ol>
+<p><img src="/assets/image-20260521160659113.png" alt="image-20260521160659113"></p>
+<p>完整的运行流程查看 <a href="langgraph-runtime-viz/index.html">index.html</a> ，双击在浏览器打开即可。</p>
+<p>其中和Checkpoint相关的部分，学习相关内容后再看。</p>
+<h2 id="1-3-Graph-API-vs-Functional-API"><a href="#1-3-Graph-API-vs-Functional-API" class="headerlink" title="1.3. Graph API vs Functional API"></a>1.3. Graph API vs Functional API</h2><p>LangGraph 提供了两种不同的 API 来构建运行图：<code>Graph API</code>（图式 API） 和 <code>Functional API</code>（函数式 API）。这两种 API 共享相同的底层运行时，可以在同一应用程序中协同使用，但它们针对不同的使用场景和开发偏好而设计。</p>
+<hr>
+<h3 id="1-3-1-Graph-API"><a href="#1-3-1-Graph-API" class="headerlink" title="1.3.1. Graph API"></a>1.3.1. Graph API</h3><p>Graph API 采用声明式方式构建工作流。开发者需要显式定义 State、Node 和 Edge，将业务流程组织成一个可视化的图结构。</p>
+<p>当流程中存在较复杂的分支、多个节点之间共享状态、并行执行、结果汇聚，或者需要通过图结构帮助调试和团队协作时，更适合使用 Graph API。官方文档也明确建议，在需要复杂流程可视化、显式状态管理、多条件分支、并行路径以及团队协作时，优先选择 Graph API。</p>
+<p>总之：</p>
+<blockquote>
+<p>Graph API 更适合构建结构清晰、节点关系复杂、需要长期维护的工作流。</p>
+</blockquote>
+<p>典型场景包括：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多节点复杂流程</td>
+<td>流程中存在多个处理节点，需要清晰表达节点之间的关系</td>
+</tr>
+<tr>
+<td>条件分支较多</td>
+<td>根据 State 中的不同字段决定后续执行路径</td>
+</tr>
+<tr>
+<td>并行执行与结果汇聚</td>
+<td>多个节点并行运行，之后汇总结果</td>
+</tr>
+<tr>
+<td>多组件共享状态</td>
+<td>多个节点都需要读写同一个全局 State</td>
+</tr>
+<tr>
+<td>需要图结构展示</td>
+<td>便于调试、讲解、文档化和团队协作</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="1-3-2-Functional-API"><a href="#1-3-2-Functional-API" class="headerlink" title="1.3.2. Functional API"></a>1.3.2. Functional API</h3><p>Functional API 采用命令式方式构建工作流，更接近普通 Python 函数调用。开发者可以使用 <code>@entrypoint</code> 定义工作流入口，使用 <code>@task</code> 定义可被检查点记录的任务，然后在函数内部使用普通的 <code>if/else</code>、循环和函数调用来组织流程。官方文档指出，当已有过程式代码需要最小改造、流程主要是线性的、分支逻辑较简单、希望快速原型验证时，更适合使用 Functional API。</p>
+<p>可以这样理解：</p>
+<blockquote>
+<p>Functional API 更适合在普通 Python 函数流程中，以较低成本接入 LangGraph 的持久化、中断恢复和任务记录能力。</p>
+</blockquote>
+<p>典型场景包括：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>现有代码改造</td>
+<td>原本已有函数式或过程式代码，不希望重构成完整图结构</td>
+</tr>
+<tr>
+<td>线性流程</td>
+<td>主要是 A → B → C 的顺序执行</td>
+</tr>
+<tr>
+<td>简单分支</td>
+<td>只有少量 <code>if/else</code> 判断</td>
+</tr>
+<tr>
+<td>快速原型验证</td>
+<td>希望减少样板代码，快速验证业务逻辑</td>
+</tr>
+<tr>
+<td>局部任务持久化</td>
+<td>希望某些函数作为独立 task 被检查点记录</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="1-3-3-二者的核心区别"><a href="#1-3-3-二者的核心区别" class="headerlink" title="1.3.3. 二者的核心区别"></a>1.3.3. 二者的核心区别</h3><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>Graph API</th>
+<th>Functional API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>编程风格</td>
+<td>声明式图结构</td>
+<td>命令式函数流程</td>
+</tr>
+<tr>
+<td>核心抽象</td>
+<td>State、Node、Edge</td>
+<td>entrypoint、task</td>
+</tr>
+<tr>
+<td>状态管理</td>
+<td>显式定义全局 State</td>
+<td>更多依赖函数参数和返回值</td>
+</tr>
+<tr>
+<td>流程表达</td>
+<td>通过节点和边表达</td>
+<td>通过普通 Python 控制流表达</td>
+</tr>
+<tr>
+<td>可视化能力</td>
+<td>强，天然适合画图和调试</td>
+<td>弱，更像普通代码流程</td>
+</tr>
+<tr>
+<td>适合场景</td>
+<td>复杂工作流、多分支、多节点协作</td>
+<td>简单流程、快速原型、已有代码改造</td>
+</tr>
+<tr>
+<td>学习成本</td>
+<td>相对更高</td>
+<td>相对更低</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="1-3-4-选型建议"><a href="#1-3-4-选型建议" class="headerlink" title="1.3.4. 选型建议"></a>1.3.4. 选型建议</h3><p>从零构建或流程结构复杂，用 <code>Graph API</code>；现有代码改造、快速原型验证或流程逻辑简单，用 <code>Functional API</code>。</p>
+<p>学习 <code>LangGraph</code> 建议优先掌握 <code>Graph API</code>。因为后者更能体现 <code>LangGraph</code> 的核心思想：通过 <code>State、Node、Edge</code> 显式描述一个可执行的计算图。</p>
+<p>本文介绍 <code>Graph API</code>，对 <code>Functional API</code> 感兴趣的同学自行查阅</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langgraph/functional-api">https://docs.langchain.com/oss/python/langgraph/functional-api</a></p>
+</blockquote>
+<h1 id="2-图的基础构建与运行"><a href="#2-图的基础构建与运行" class="headerlink" title="2. 图的基础构建与运行"></a>2. 图的基础构建与运行</h1><p>本节将从一个基础案例入手，掌握图的基本创建、调用和可视化方法。</p>
+<p>图的构建与运行分为三个阶段：定义状态图、编译状态图、调用状态图</p>
+<h2 id="2-1-定义状态图"><a href="#2-1-定义状态图" class="headerlink" title="2.1. 定义状态图"></a>2.1. 定义状态图</h2><p>状态图的定义可以分为以下几个步骤：</p>
+<p><strong>1. 定义全局状态</strong> 定义整个运行图共享的全局状态（实际上，除了全局状态，LangGraph还支持其它类型的状态，下文详述）</p>
+<p><strong>2. 创建状态图</strong> 创建 StateGraph实例，将状态和状态图绑定</p>
+<p><strong>3. 定义图结构</strong> 定义节点和边并添加到状态图中</p>
+<h3 id="2-1-1-定义全局状态"><a href="#2-1-1-定义全局状态" class="headerlink" title="2.1.1. 定义全局状态"></a>2.1.1. 定义全局状态</h3><p>全局状态是 LangGraph 运行图每个节点都可以访问的公共对象。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    cur_id: <span class="built_in">str</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-1-2-创建状态图"><a href="#2-1-2-创建状态图" class="headerlink" title="2.1.2. 创建状态图"></a>2.1.2. 创建状态图</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-1-3-定义图结构"><a href="#2-1-3-定义图结构" class="headerlink" title="2.1.3. 定义图结构"></a>2.1.3. 定义图结构</h3><h4 id="2-1-3-1-定义图节点"><a href="#2-1-3-1-定义图节点" class="headerlink" title="2.1.3.1. 定义图节点"></a>2.1.3.1. 定义图节点</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state[<span class="string">&quot;cur_id&quot;</span>]</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_1 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_1&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state[<span class="string">&quot;cur_id&quot;</span>]</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_2 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_2&quot;</span></span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="2-1-3-2-添加节点"><a href="#2-1-3-2-添加节点" class="headerlink" title="2.1.3.2. 添加节点"></a>2.1.3.2. 添加节点</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">builder.add_node(<span class="string">&quot;node_1&quot;</span>, node_1)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_2&quot;</span>, node_2)</span><br></pre></td></tr></table></figure>
+
+<h4 id="2-1-3-3-添加边"><a href="#2-1-3-3-添加边" class="headerlink" title="2.1.3.3. 添加边"></a>2.1.3.3. 添加边</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">builder.add_edge(START, <span class="string">&quot;node_1&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_1&quot;</span>, <span class="string">&quot;node_2&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_2&quot;</span>, END)</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-2-编译状态图"><a href="#2-2-编译状态图" class="headerlink" title="2.2. 编译状态图"></a>2.2. 编译状态图</h2><p>将上一步得到的状态图编译为可执行的运行图</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-3-调用状态图"><a href="#2-3-调用状态图" class="headerlink" title="2.3. 调用状态图"></a>2.3. 调用状态图</h2><p>可以通过invoke调用计算图</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">print</span>(graph.invoke(&#123;<span class="string">&quot;cur_id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;))</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-4-完整代码"><a href="#2-4-完整代码" class="headerlink" title="2.4. 完整代码"></a>2.4. 完整代码</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict, Annotated</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    cur_id: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state[<span class="string">&quot;cur_id&quot;</span>]</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_1 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_1&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state[<span class="string">&quot;cur_id&quot;</span>]</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_2 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_2&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_1&quot;</span>, node_1)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_2&quot;</span>, node_2)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_1&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_1&quot;</span>, <span class="string">&quot;node_2&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_2&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(graph.invoke(&#123;<span class="string">&quot;cur_id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;))</span><br></pre></td></tr></table></figure>
+
+<p>运行结果如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&#x27;logs&#x27;: [&#x27;node_1 运行完毕&#x27;, &#x27;node_2 运行完毕&#x27;], &#x27;cur_id&#x27;: &#x27;start, node_1, node_2&#x27;&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-5-图结构可视化"><a href="#2-5-图结构可视化" class="headerlink" title="2.5. 图结构可视化"></a>2.5. 图结构可视化</h2><h3 id="2-5-1-绘制mermaid并获取源码"><a href="#2-5-1-绘制mermaid并获取源码" class="headerlink" title="2.5.1. 绘制mermaid并获取源码"></a>2.5.1. 绘制mermaid并获取源码</h3><p>mermaid是一种生成图表和流程图的文本标记语言，它可以把简单的文本描述直接渲染成可视化图形。</p>
+<p>通过以下代码可以用mermaid语法表达图结构，并打印mermaid源码</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">raw_mermaid = graph.get_graph().draw_mermaid()</span><br><span class="line"><span class="built_in">print</span>(raw_mermaid)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">---</span><br><span class="line">config:</span><br><span class="line">  flowchart:</span><br><span class="line">    curve: linear</span><br><span class="line">---</span><br><span class="line">graph TD;</span><br><span class="line">    __start__([&lt;p&gt;__start__&lt;/p&gt;]):::first</span><br><span class="line">    node_1(node_1)</span><br><span class="line">    node_2(node_2)</span><br><span class="line">    __end__([&lt;p&gt;__end__&lt;/p&gt;]):::last</span><br><span class="line">    __start__ --&gt; node_1;</span><br><span class="line">    node_1 --&gt; node_2;</span><br><span class="line">    node_2 --&gt; __end__;</span><br><span class="line">    classDef default fill:#f2f0ff,line-height:1.2</span><br><span class="line">    classDef first fill-opacity:0</span><br><span class="line">    classDef last fill:#bfb6fcmermaidmermain</span><br></pre></td></tr></table></figure>
+
+<p>输出文本从<code>graph TD;</code>开始的部分为mermaid源码。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">graph TD;</span><br><span class="line">    __start__([&lt;p&gt;__start__&lt;/p&gt;]):::first</span><br><span class="line">    node_1(node_1)</span><br><span class="line">    node_2(node_2)</span><br><span class="line">    __end__([&lt;p&gt;__end__&lt;/p&gt;]):::last</span><br><span class="line">    __start__ --&gt; node_1;</span><br><span class="line">    node_1 --&gt; node_2;</span><br><span class="line">    node_2 --&gt; __end__;</span><br><span class="line">    classDef default fill:#f2f0ff,line-height:1.2</span><br><span class="line">    classDef first fill-opacity:0</span><br><span class="line">    classDef last fill:#bfb6fc</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-5-2-绘制mermaid并转换为png"><a href="#2-5-2-绘制mermaid并转换为png" class="headerlink" title="2.5.2. 绘制mermaid并转换为png"></a>2.5.2. 绘制mermaid并转换为png</h3><p>Langgraph也支持将mermaid转换为图片字节流</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">png_bytes = graph.get_graph().draw_mermaid_png()</span><br></pre></td></tr></table></figure>
+
+<p><code>draw_mermaid_png()</code>底层会先调用<code>draw_mermaid()</code>得到mermaid语法的图表代码，然后调用在线服务渲染为mermaid图片。</p>
+<p>默认的mermaid在线渲染服务链接为：<a target="_blank" rel="noopener" href="https://mermaid.ink,由于网络问题可能存在渲染失败的情况,通常重试即可成功./">https://mermaid.ink，由于网络问题可能存在渲染失败的情况，通常重试即可成功。</a></p>
+<p>可以通过<code>draw_mermaid_png()</code>的<code>base_url</code>参数替换可用的mermaid在线渲染服务，</p>
+<h4 id="2-5-2-1-jupyter环境下直接展示图片"><a href="#2-5-2-1-jupyter环境下直接展示图片" class="headerlink" title="2.5.2.1. jupyter环境下直接展示图片"></a>2.5.2.1. jupyter环境下直接展示图片</h4><p>在jupyter环境下，可以通过IPython提供的功能将图片字节流直接展示为图片。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> IPython.display <span class="keyword">import</span> display, Image</span><br><span class="line"></span><br><span class="line">png_bytes = graph.get_graph().draw_mermaid_png()</span><br><span class="line">png = Image(png_bytes)</span><br><span class="line">display(png)</span><br></pre></td></tr></table></figure>
+
+<p>运行结果如下所示</p>
+<p><img src="/assets/image-20260522103648868.png" alt="image-20260522103648868"></p>
+<h4 id="2-5-2-2-保存为图片文件"><a href="#2-5-2-2-保存为图片文件" class="headerlink" title="2.5.2.2. 保存为图片文件"></a>2.5.2.2. 保存为图片文件</h4><p>也可以将图片字节流转换为PNG文件落盘</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">png_bytes = graph.get_graph().draw_mermaid_png()</span><br><span class="line">png_filename = <span class="string">&#x27;first_demo_graph.png&#x27;</span></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(png_filename, <span class="string">&quot;wb&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">    f.write(png_bytes)</span><br></pre></td></tr></table></figure>
+
+<p>运行结束后，代码文件同级目录下将会出现生成好的图片文件，如下图所示。</p>
+<p><img src="/assets/image-20260522103907281.png" alt="image-20260522103907281"></p>
+<p>如果看不到文件，可以刷新上级目录</p>
+<p><img src="/assets/image-20260522104032434.png" alt="image-20260522104032434"></p>
+<p>图片内容如下</p>
+<p><img src="/assets/first_demo_graph.png" alt="first_demo_graph"></p>
+<h4 id="2-5-2-3-快捷用法"><a href="#2-5-2-3-快捷用法" class="headerlink" title="2.5.2.3. 快捷用法"></a>2.5.2.3. 快捷用法</h4><p>在 <code>Jupyter</code> 环境下，可以直接使用 <code>display(graph)</code> 快速展示编译后的图结构：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> IPython.display <span class="keyword">import</span> display</span><br><span class="line"></span><br><span class="line">display(graph)</span><br></pre></td></tr></table></figure>
+
+<p>效果如下</p>
+<p><img src="/assets/image-20260527174858380.png" alt="image-20260527174858380"></p>
+<h1 id="3-图的状态（State）管理"><a href="#3-图的状态（State）管理" class="headerlink" title="3. 图的状态（State）管理"></a>3. 图的状态（State）管理</h1><h2 id="3-1-状态定义"><a href="#3-1-状态定义" class="headerlink" title="3.1. 状态定义"></a>3.1. 状态定义</h2><p>状态的定义实际上是在声明状态的Schema，后者是状态字段的完整描述。</p>
+<p>官方推荐了三种定义Schema的方式：TypedDict、dataclass、Pydantic</p>
+<h3 id="3-1-1-TypedDict"><a href="#3-1-1-TypedDict" class="headerlink" title="3.1.1. TypedDict"></a>3.1.1. TypedDict</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict, Annotated</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    cur_id: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state[<span class="string">&quot;cur_id&quot;</span>]</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_1 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_1&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state[<span class="string">&quot;cur_id&quot;</span>]</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_2 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_2&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_1&quot;</span>, node_1)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_2&quot;</span>, node_2)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_1&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_1&quot;</span>, <span class="string">&quot;node_2&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_2&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(graph.invoke(&#123;<span class="string">&quot;cur_id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;))</span><br></pre></td></tr></table></figure>
+
+<p>输出</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span> <span class="attr">&quot;logs&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;node_1 运行完毕&quot;</span><span class="punctuation">,</span> <span class="string">&quot;node_2 运行完毕&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span> <span class="attr">&quot;cur_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;start, node_1, node_2&quot;</span> <span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-1-2-dataclass"><a href="#3-1-2-dataclass" class="headerlink" title="3.1.2. dataclass"></a>3.1.2. dataclass</h3><p>属性调用方式由<code>[&#39;字段名&#39;]</code>变为<code>.字段名</code>。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> Annotated</span><br><span class="line"><span class="keyword">from</span> dataclasses <span class="keyword">import</span> dataclass</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="meta">@dataclass</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>:</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    cur_id: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state.cur_id</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_1 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_1&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state.cur_id</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_2 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_2&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_1&quot;</span>, node_1)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_2&quot;</span>, node_2)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_1&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_1&quot;</span>, <span class="string">&quot;node_2&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_2&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(graph.invoke(&#123;<span class="string">&quot;cur_id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;))</span><br></pre></td></tr></table></figure>
+
+<p>输出</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span> <span class="attr">&quot;logs&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;node_1 运行完毕&quot;</span><span class="punctuation">,</span> <span class="string">&quot;node_2 运行完毕&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span> <span class="attr">&quot;cur_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;start, node_1, node_2&quot;</span> <span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-1-3-Pydantic"><a href="#3-1-3-Pydantic" class="headerlink" title="3.1.3. Pydantic"></a>3.1.3. Pydantic</h3><p>Pydantic模型的字段访问方式和dataclass相同。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> Annotated</span><br><span class="line"><span class="keyword">from</span> pydantic <span class="keyword">import</span> BaseModel</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">BaseModel</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    cur_id: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state.cur_id</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_1 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_1&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    pre_id = state.cur_id</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_2 运行完毕&quot;</span>],</span><br><span class="line">        <span class="string">&quot;cur_id&quot;</span>: pre_id + <span class="string">&quot;, node_2&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_1&quot;</span>, node_1)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_2&quot;</span>, node_2)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_1&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_1&quot;</span>, <span class="string">&quot;node_2&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_2&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(graph.invoke(&#123;<span class="string">&quot;cur_id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;))</span><br></pre></td></tr></table></figure>
+
+<p>输出</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span> <span class="attr">&quot;logs&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;node_1 运行完毕&quot;</span><span class="punctuation">,</span> <span class="string">&quot;node_2 运行完毕&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span> <span class="attr">&quot;cur_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;start, node_1, node_2&quot;</span> <span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-1-4-校验行为"><a href="#3-1-4-校验行为" class="headerlink" title="3.1.4. 校验行为"></a>3.1.4. 校验行为</h3><p>学习LangChain的结构化输出时我们提到：Pydantic对格式要求最严格，如果模型返回的内容不符合结构化Schema的要求，则抛出<code>ValidationError</code>。而其余方式都不会对模型的返回结果进行校验，即便模型返回的内容不符合结构化要求，也会原样返回给用户。</p>
+<p>而作为LangGraph计算图的状态时，这三种方式都要求字段名称完全一致。只是处理方式不同。具体规则如下</p>
+<h4 id="3-1-4-1-输入字段不匹配"><a href="#3-1-4-1-输入字段不匹配" class="headerlink" title="3.1.4.1. 输入字段不匹配"></a>3.1.4.1. 输入字段不匹配</h4><h5 id="1-TypedDict"><a href="#1-TypedDict" class="headerlink" title="1. TypedDict"></a>1. TypedDict</h5><p>TypedDict将输入字段视为字典的<code>Key</code>，不匹配时抛出<code>KeyError</code>异常。</p>
+<h5 id="2-dataclass"><a href="#2-dataclass" class="headerlink" title="2. dataclass"></a>2. dataclass</h5><p>dataclass将输入字段视为类的<code>属性</code>，不匹配时抛出<code>TypeError（类型错误）</code>异常。</p>
+<h5 id="3-Pydantic"><a href="#3-Pydantic" class="headerlink" title="3. Pydantic"></a>3. Pydantic</h5><p>Pydantic对输入字段进行校验，不匹配时抛出<code>ValidationError</code>异常。</p>
+<h4 id="3-1-4-2-节点返回字段不匹配"><a href="#3-1-4-2-节点返回字段不匹配" class="headerlink" title="3.1.4.2. 节点返回字段不匹配"></a>3.1.4.2. 节点返回字段不匹配</h4><p>图节点返回的是对于状态的更新，如果返回字段和状态字段不匹配，上述三种Schema定义方式的行为是统一的：状态更新会被忽略。</p>
+<h3 id="3-1-5-推荐用法"><a href="#3-1-5-推荐用法" class="headerlink" title="3.1.5. 推荐用法"></a>3.1.5. 推荐用法</h3><p>在实际使用中，推荐优先使用 <code>TypedDict</code> 定义 LangGraph 状态图的 State Schema。</p>
+<p>大多数官方案例也采用 <code>TypedDict</code> 方式定义状态 <code>Schema</code>。这种方式写法简洁、结构清晰，能够直接描述状态中包含哪些字段，以及每个字段对应的数据类型，非常适合用于定义图运行过程中的共享状态。</p>
+<p>相比普通 <code>dict</code>，<code>TypedDict</code> 可以提供更明确的字段约束和类型提示；相比 <code>dataclass</code>，<code>TypedDict</code> 更贴近 LangGraph 中状态的更新方式，因为节点通常返回的是表示“部分状态更新”的字典，而不是完整对象；相比 <code>Pydantic BaseModel</code>，它又更加轻量，不会引入额外的数据校验开销。因此，在没有复杂校验需求的情况下，<code>TypedDict</code> 是定义 LangGraph State Schema 的首选方式。</p>
+<h2 id="3-2-State-Reducer"><a href="#3-2-State-Reducer" class="headerlink" title="3.2. State Reducer"></a>3.2. State Reducer</h2><h4 id="3-2-1-什么是State-Reducer"><a href="#3-2-1-什么是State-Reducer" class="headerlink" title="3.2.1. 什么是State Reducer"></a>3.2.1. 什么是State Reducer</h4><p>State Reducer 是 LangGraph 中用于合并状态更新的核心机制。在 LangGraph 的 <code>StateGraph</code> 中，每个节点可以读取和写入共享状态，而 Reducer 定义了如何将多个节点对同一状态键的更新合并</p>
+<p>Reducer 的核心特征：</p>
+<ul>
+<li>函数签名：<code>(Value, Value) -&gt; Value</code>，接收当前值和更新值，返回合并后的新值</li>
+<li>注解定义：通过 <code>Annotated[Type, reducer_function]</code> 为状态键指定 Reducer</li>
+<li>默认行为：未指定 Reducer 的状态键使用覆盖策略（Last-Write-Wins）</li>
+</ul>
+<h4 id="3-2-2-如何定义Reducer"><a href="#3-2-2-如何定义Reducer" class="headerlink" title="3.2.2. 如何定义Reducer"></a>3.2.2. 如何定义Reducer</h4><h5 id="3-2-2-1-定义Reducer函数"><a href="#3-2-2-1-定义Reducer函数" class="headerlink" title="3.2.2.1. 定义Reducer函数"></a>3.2.2.1. 定义Reducer函数</h5><p>Reducer 本质上是一个二元合并函数，用于定义当同一个字段产生多个更新值时，LangGraph 应该如何将这些值合并为一个最终结果。</p>
+<p>函数签名：<code>(Value, Value) -&gt; Value</code></p>
+<p>示例代码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">my_reducer</span>(<span class="params">left: <span class="built_in">list</span>[<span class="built_in">str</span>], right: <span class="built_in">list</span>[<span class="built_in">str</span>]</span>) -&gt; <span class="built_in">list</span>[<span class="built_in">str</span>]:</span><br><span class="line">    <span class="keyword">return</span> left + right</span><br><span class="line"></span><br><span class="line">left = [<span class="string">&#x27;a&#x27;</span>, <span class="string">&#x27;b&#x27;</span>]</span><br><span class="line">right = [<span class="string">&#x27;c&#x27;</span>]</span><br><span class="line"><span class="built_in">print</span>(my_reducer(left, right))</span><br></pre></td></tr></table></figure>
+
+<p>其中，<code>my_reducer</code> 用于处理 <code>list[str]</code> 类型的数据。它接收两个列表参数：</p>
+<ul>
+<li><code>left</code>：当前已累计的状态值；</li>
+<li><code>right</code>：本次待合并的新值。</li>
+</ul>
+<p>函数内部通过 <code>left + right</code> 将两个列表合并，并返回合并后的结果。</p>
+<p>因此，该 Reducer 的作用是：当某个状态字段存在多次列表更新时，将这些列表内容追加合并，而不是直接覆盖原值。</p>
+<p>运行结果如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]</span><br></pre></td></tr></table></figure>
+
+<h5 id="3-2-2-2-将Reducer和状态字段关联"><a href="#3-2-2-2-将Reducer和状态字段关联" class="headerlink" title="3.2.2.2. 将Reducer和状态字段关联"></a>3.2.2.2. 将Reducer和状态字段关联</h5><p>在 LangGraph 中，Reducer 通常通过 Python 的 <code>typing.Annotated</code> 与状态字段进行关联。</p>
+<p><code>Annotated[]</code> 是 Python 提供的一种类型注解扩展机制，用于在原始类型之外附加额外的元数据信息。需要注意的是，<code>Annotated[]</code> 本身并不规定这些元数据的具体含义，它只负责在类型注解中保留这些信息。</p>
+<p>严格来说，<code>Annotated</code> 的第一个参数是被注解的原始类型，后续参数是附加的元数据。至于这些元数据表示什么、如何解析，则由使用它的框架或工具自行决定。</p>
+<p>在 LangGraph 中，框架利用这一机制，将状态字段的类型和 Reducer 规则同时声明在字段定义中。其基本形式如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Annotated[<span class="type">Type</span>, reducer_function]</span><br></pre></td></tr></table></figure>
+
+<p>其中：</p>
+<ul>
+<li><code>Type</code>：表示状态字段的数据类型；</li>
+<li><code>reducer_function</code>：表示该字段对应的 Reducer 函数。</li>
+</ul>
+<p>示例代码如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">from typing import TypedDict, Annotated</span><br><span class="line"></span><br><span class="line">class OverAllState(TypedDict):</span><br><span class="line">    logs: Annotated[list[str], my_reducer]</span><br><span class="line">    cur_id: str</span><br></pre></td></tr></table></figure>
+
+<p>在上述代码中：</p>
+<ul>
+<li><code>logs</code> 字段的类型是 <code>list[str]</code>；</li>
+<li><code>my_reducer</code> 是与 <code>logs</code> 字段关联的 Reducer 函数；</li>
+<li>当多个节点同时更新 <code>logs</code> 字段时，LangGraph 会使用 <code>my_reducer</code> 将多个列表合并；</li>
+<li><code>cur_id</code> 字段没有指定 Reducer，因此采用默认更新规则。</li>
+</ul>
+<h5 id="3-2-2-3-常用内置Reducer函数"><a href="#3-2-2-3-常用内置Reducer函数" class="headerlink" title="3.2.2.3. 常用内置Reducer函数"></a>3.2.2.3. 常用内置Reducer函数</h5><h6 id="1-operator-add"><a href="#1-operator-add" class="headerlink" title="1. operator.add"></a>1. operator.add</h6><p><code>operator.add</code> 是 Python 内置的加法操作函数，底层由 C 实现</p>
+<p>它接收两个参数，等价于 <code>a（第一个参数）+b（第二个参数）</code></p>
+<p>代码如下</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;add(<span class="number">1</span>,<span class="number">2</span>) = &#125;</span>&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;add([<span class="number">1</span>,<span class="number">2</span>], [<span class="number">3</span>,<span class="number">4</span>]) = &#125;</span>&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;add([<span class="string">&#x27;a&#x27;</span>,<span class="string">&#x27;b&#x27;</span>], [<span class="string">&#x27;c&#x27;</span>]) = &#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">add(1,2) = 3</span><br><span class="line">add([1,2], [3,4]) = [1, 2, 3, 4]</span><br><span class="line">add([&#x27;a&#x27;,&#x27;b&#x27;], [&#x27;c&#x27;]) = [&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]</span><br></pre></td></tr></table></figure>
+
+<h6 id="2-langgraph-graph-message-add-messages"><a href="#2-langgraph-graph-message-add-messages" class="headerlink" title="2. langgraph.graph.message.add_messages"></a>2. langgraph.graph.message.add_messages</h6><p><code>add_messages</code> 是 LangGraph 中专用于合并消息列表的 Reducer 函数，常用于维护对话历史类的状态字段。其函数签名如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">add_messages</span>(<span class="params"></span></span><br><span class="line"><span class="params">    left: Messages,</span></span><br><span class="line"><span class="params">    right: Messages,</span></span><br><span class="line"><span class="params">    *,</span></span><br><span class="line"><span class="params">    <span class="built_in">format</span>: <span class="type">Literal</span>[<span class="string">&quot;langchain-openai&quot;</span>] | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params"></span>) -&gt; Messages:</span><br><span class="line">    ...</span><br><span class="line">    <span class="keyword">return</span> merged</span><br></pre></td></tr></table></figure>
+
+<p>参数说明：</p>
+<ul>
+<li><code>left</code>：状态中已有的消息列表；</li>
+<li><code>right</code>：当前节点返回的消息更新值；</li>
+<li><code>format</code>：可选参数，用于指定返回消息的格式，通常无需手动设置。</li>
+</ul>
+<p><code>left</code> 与 <code>right</code> 的类型均为 <code>Messages</code>。<code>Messages</code> 可以理解为 LangChain 消息对象的列表，其中每个元素都是 <code>BaseMessage</code> 或其子类的实例，常见子类包括：</p>
+<ul>
+<li><code>HumanMessage</code>：用户的输入消息；</li>
+<li><code>AIMessage</code>：AI 的回复消息；</li>
+<li><code>SystemMessage</code>：系统提示消息；</li>
+<li><code>ToolMessage</code>：工具调用的结果消息。</li>
+</ul>
+<p><code>add_messages</code> 处理的是对话消息序列，而非普通的字符串列表。</p>
+<p><code>BaseMessage</code> 包含一个可选的 <code>id</code> 属性，用于唯一标识一条消息。<code>add_messages</code> 在合并 <code>left</code> 与 <code>right</code> 时，不是简单地执行列表拼接，而是依据消息的 <code>id</code> 进行合并：</p>
+<ul>
+<li>若 <code>right</code> 中的某条消息的 <code>id</code> 在 <code>left</code> 中不存在，则将该消息追加到结果列表末尾；</li>
+<li>若 <code>right</code> 中的某条消息的 <code>id</code> 与 <code>left</code> 中已有消息的 <code>id</code> 相同，则使用 <code>right</code> 中的新消息替换 <code>left</code> 中的旧消息。</li>
+</ul>
+<p>因此，<code>add_messages</code> 的作用可以概括为：在保留历史消息的基础上追加新消息，并允许通过相同的消息 <code>id</code> 覆盖已有消息。</p>
+<p>需要特别说明，<code>add_messages</code> 并非简单地对 <code>left</code> 与 <code>right</code> 求“并集”。更准确地说，它是一个基于消息 <code>id</code> 的消息列表合并函数：既支持追加新消息，也支持更新已有消息。</p>
+<p>可以理解为：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">merged = left + right</span><br></pre></td></tr></table></figure>
+
+<p>但若 <code>right</code> 中存在与 <code>left</code> 相同 <code>id</code> 的消息，则最终结果中不会出现重复消息，而是用 <code>right</code> 中的消息覆盖 <code>left</code> 中对应的旧消息。</p>
+<p>示例代码如下</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph.message <span class="keyword">import</span> add_messages</span><br><span class="line"><span class="keyword">from</span> langchain.messages <span class="keyword">import</span> HumanMessage, AIMessage, SystemMessage</span><br><span class="line"></span><br><span class="line">left = [</span><br><span class="line">    SystemMessage(content=<span class="string">&quot;你是个善解人意的助手&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;1&#x27;</span>),</span><br><span class="line">    HumanMessage(content=<span class="string">&quot;你好&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;2&#x27;</span>),</span><br><span class="line">    AIMessage(content=<span class="string">&quot;你好~&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;3&#x27;</span>),</span><br><span class="line">]</span><br><span class="line"></span><br><span class="line">right = [</span><br><span class="line">    HumanMessage(content=<span class="string">&quot;我是老王，你是小王&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;2&#x27;</span>),</span><br><span class="line">    AIMessage(content=<span class="string">&quot;好的，我记住啦&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;3&#x27;</span>),</span><br><span class="line">    HumanMessage(content=<span class="string">&quot;你是谁？&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;4&#x27;</span>),</span><br><span class="line">    AIMessage(content=<span class="string">&quot;我是小王&quot;</span>, <span class="built_in">id</span>=<span class="string">&#x27;5&#x27;</span>),</span><br><span class="line">]</span><br><span class="line"></span><br><span class="line">merged = add_messages(left, right)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> msg <span class="keyword">in</span> merged:</span><br><span class="line">    <span class="built_in">print</span>(msg)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">content=&#x27;你是个善解人意的助手&#x27; additional_kwargs=&#123;&#125; response_metadata=&#123;&#125; id=&#x27;1&#x27;</span><br><span class="line">content=&#x27;我是老王，你是小王&#x27; additional_kwargs=&#123;&#125; response_metadata=&#123;&#125; id=&#x27;2&#x27;</span><br><span class="line">content=&#x27;好的，我记住啦&#x27; additional_kwargs=&#123;&#125; response_metadata=&#123;&#125; id=&#x27;3&#x27; tool_calls=[] invalid_tool_calls=[]</span><br><span class="line">content=&#x27;你是谁？&#x27; additional_kwargs=&#123;&#125; response_metadata=&#123;&#125; id=&#x27;4&#x27;</span><br><span class="line">content=&#x27;我是小王&#x27; additional_kwargs=&#123;&#125; response_metadata=&#123;&#125; id=&#x27;5&#x27; tool_calls=[] invalid_tool_calls=[]</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-3-默认行为"><a href="#3-2-3-默认行为" class="headerlink" title="3.2.3. 默认行为"></a>3.2.3. 默认行为</h3><p>如果某个 State 字段没有显式定义 <code>Reducer</code>，LangGraph 会使用默认的状态更新行为：后一次更新值会覆盖该字段原有的状态值。</p>
+<p>换句话说，当节点返回的更新结果中包含某个字段时，如果该字段没有配置 Reducer，LangGraph 不会对新旧值进行追加、合并或累加，而是直接使用本次返回的新值替换原来的旧值。</p>
+<p>示例代码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: <span class="built_in">list</span>[<span class="built_in">str</span>]</span><br><span class="line">    <span class="built_in">id</span>: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_a</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_a&quot;</span>],</span><br><span class="line">        <span class="string">&quot;id&quot;</span>: <span class="string">&quot;node_a&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_b</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_b&quot;</span>],</span><br><span class="line">        <span class="string">&quot;id&quot;</span>: <span class="string">&quot;node_b&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_a&quot;</span>, node_a)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_b&quot;</span>, node_b)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_a&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_a&quot;</span>, <span class="string">&quot;node_b&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_b&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line">result = graph.invoke(&#123;<span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;START&quot;</span>], <span class="string">&quot;id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;=&#x27;</span> * <span class="number">30</span>, <span class="string">&#x27;-&gt; result &lt;-&#x27;</span>, <span class="string">&#x27;=&#x27;</span> * <span class="number">30</span>)</span><br><span class="line"><span class="built_in">print</span>(result)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">============================== -&gt; result &lt;- ==============================</span><br><span class="line">&#123;&#x27;logs&#x27;: [&#x27;node_b&#x27;], &#x27;id&#x27;: &#x27;node_b&#x27;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>可以看到，<code>logs</code>字段和<code>id</code>字段都没有定义<code>Reducer</code>，因此，节点返回的新值会覆盖初始状态中的旧值，图运行结果中的状态值和最后一次更新保持一致。</p>
+<h2 id="3-3-节点中访问State"><a href="#3-3-节点中访问State" class="headerlink" title="3.3. 节点中访问State"></a>3.3. 节点中访问State</h2><h3 id="3-3-1-图节点中读取State"><a href="#3-3-1-图节点中读取State" class="headerlink" title="3.3.1. 图节点中读取State"></a>3.3.1. 图节点中读取State</h3><p>在 LangGraph 中，节点本质上是一个可调用对象，通常定义为普通 Python 函数。节点函数被执行时，LangGraph 会自动将当前图运行到该节点时的 <code>State</code> 传入节点函数。</p>
+<p>节点函数的第一个参数通常是当前运行图的状态对象，也就是 <code>State</code>。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">def node(state: StateSchema):</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p>其中，<code>state</code> 表示当前节点执行时可以访问到的全局状态快照。节点可以通过读取 <code>state</code> 中的字段获取上游节点写入的数据，并基于这些数据完成当前节点的业务逻辑。</p>
+<p>示例代码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict, Annotated</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    <span class="built_in">id</span>: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_a</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">for</span> k, v <span class="keyword">in</span> state.items():</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;k: <span class="subst">&#123;k&#125;</span>, v: <span class="subst">&#123;v&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_a&quot;</span>, node_a)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_a&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_a&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line">result = graph.invoke(&#123;<span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;START&quot;</span>], <span class="string">&quot;id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">k: logs, v: [&#x27;START&#x27;]</span><br><span class="line">k: id, v: start</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-3-2-图节点更新State"><a href="#3-3-2-图节点更新State" class="headerlink" title="3.3.2. 图节点更新State"></a>3.3.2. 图节点更新State</h3><p>在 LangGraph 中，节点函数通常不需要返回更新后的完整状态，只需要返回本节点对状态的局部更新。</p>
+<p>也就是说，节点的返回值可以只包含需要修改的状态字段。</p>
+<ul>
+<li><p>对于节点没有返回的字段，LangGraph 会保留其原有状态值；</p>
+</li>
+<li><p>对于节点返回的字段，LangGraph 会根据该字段是否配置了 <code>Reducer</code> 来决定如何合并更新值。</p>
+<ul>
+<li>如果字段配置了 <code>Reducer</code>，则使用对应的 <code>Reducer</code> 函数将旧值和新值合并；</li>
+<li>如果字段没有配置 <code>Reducer</code>，则按照默认规则使用节点返回的新值覆盖原值。</li>
+</ul>
+</li>
+</ul>
+<p>LangGraph运行时会按照状态字段的<code>Reducer</code>函数将其与当前的最新状态合并。</p>
+<p>示例代码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict, Annotated</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    <span class="built_in">id</span>: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_a</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">for</span> k, v <span class="keyword">in</span> state.items():</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;k: <span class="subst">&#123;k&#125;</span>, v: <span class="subst">&#123;v&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_a 更新状态&quot;</span>]</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_a&quot;</span>, node_a)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_a&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_a&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line">result = graph.invoke(&#123;<span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;START&quot;</span>], <span class="string">&quot;id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;=&#x27;</span> * <span class="number">30</span>, <span class="string">&#x27;-&gt; result &lt;-&#x27;</span>, <span class="string">&#x27;=&#x27;</span> * <span class="number">30</span>)</span><br><span class="line"><span class="built_in">print</span>(result)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">k: logs, v: [&#x27;START&#x27;]</span><br><span class="line">k: id, v: start</span><br><span class="line">============================== -&gt; result &lt;- ==============================</span><br><span class="line">&#123;&#x27;logs&#x27;: [&#x27;START&#x27;, &#x27;node_a 更新状态&#x27;], &#x27;id&#x27;: &#x27;start&#x27;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在上述示例中：</p>
+<ul>
+<li><code>logs</code> 字段通过 <code>Annotated[list[str], add]</code> 绑定了 Reducer 函数 <code>operator.add</code>，因此 LangGraph 会将原有的 <code>logs</code> 值和 <code>node_a</code> 返回的新 <code>logs</code> 值进行列表拼接：</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[&quot;START&quot;] + [&quot;node_a 更新状态&quot;]</span><br></pre></td></tr></table></figure>
+
+<p>最终得到：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[&quot;START&quot;, &quot;node_a 更新状态&quot;]</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>id</code> 字段没有出现在 <code>node_a</code> 的返回值中，因此该字段不会被更新。图运行结束后，输出状态中的 <code>id</code> 仍然保持输入时的值：</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&quot;id&quot;: &quot;start&quot;</span><br></pre></td></tr></table></figure>
+
+<p>因此，LangGraph 节点更新 State 的核心规则可以概括为：</p>
+<blockquote>
+<p>节点只返回需要更新的字段；未返回的字段保持不变；返回的字段根据是否配置 Reducer 决定是合并还是覆盖。</p>
+</blockquote>
+<h3 id="3-3-3-Overwrite绕过Reducer"><a href="#3-3-3-Overwrite绕过Reducer" class="headerlink" title="3.3.3. Overwrite绕过Reducer"></a>3.3.3. Overwrite绕过Reducer</h3><p>在前面的示例中，如果某个状态字段定义了 <code>Reducer</code>，那么节点返回该字段的更新值时，LangGraph 默认会通过对应的 <code>Reducer</code> 将新值与已有状态值进行合并。</p>
+<p>在某些场景下，我们可能并不希望继续执行 <code>Reducer</code> 的聚合逻辑，而是希望本次更新直接覆盖旧值。这时可以使用 <code>Overwrite</code>。</p>
+<p><code>Overwrite</code> 的作用是：告诉 LangGraph 本次状态更新不走该字段原本定义的 <code>Reducer</code>，而是直接用新值覆盖状态中的旧值。</p>
+<p>需要注意的是，<code>Overwrite</code> 只影响当前这一次更新，并不会修改状态字段本身的 <code>Reducer</code> 定义。后续节点如果继续正常返回该字段的更新值，仍然会按照原来的 <code>Reducer</code> 逻辑进行合并。</p>
+<p>示例代码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> langgraph.types <span class="keyword">import</span> Overwrite</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict, Annotated</span><br><span class="line"><span class="keyword">from</span> operator <span class="keyword">import</span> add</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    logs: Annotated[<span class="built_in">list</span>[<span class="built_in">str</span>], add]</span><br><span class="line">    <span class="built_in">id</span>: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_a</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_a&quot;</span>],</span><br><span class="line">        <span class="string">&quot;id&quot;</span>: <span class="string">&quot;node_a&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_b</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: Overwrite([<span class="string">&quot;node_b&quot;</span>]),</span><br><span class="line">        <span class="string">&quot;id&quot;</span>: <span class="string">&quot;node_b&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_c</span>(<span class="params">state: OverAllState</span>):</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;node_c&quot;</span>],</span><br><span class="line">        <span class="string">&quot;id&quot;</span>: <span class="string">&quot;node_c&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_a&quot;</span>, node_a)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_b&quot;</span>, node_b)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_c&quot;</span>, node_c)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_a&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_a&quot;</span>, <span class="string">&quot;node_b&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_b&quot;</span>, <span class="string">&quot;node_c&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_c&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line">result = graph.invoke(&#123;<span class="string">&quot;logs&quot;</span>: [<span class="string">&quot;START&quot;</span>], <span class="string">&quot;id&quot;</span>: <span class="string">&quot;start&quot;</span>&#125;)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&#x27;=&#x27;</span> * <span class="number">30</span>, <span class="string">&#x27;-&gt; result &lt;-&#x27;</span>, <span class="string">&#x27;=&#x27;</span> * <span class="number">30</span>)</span><br><span class="line"><span class="built_in">print</span>(result)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">============================== -&gt; result &lt;- ==============================</span><br><span class="line">&#123;&#x27;logs&#x27;: [&#x27;node_b&#x27;, &#x27;node_c&#x27;], &#x27;id&#x27;: &#x27;node_c&#x27;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>上述代码中：</p>
+<ul>
+<li><code>logs</code> 字段绑定了 <code>operator.add()</code> 函数<ul>
+<li>如果没有 <code>Overwrite</code>，则最终输出的 <code>logs</code> 的值应为 <code>[&#39;START&#39;, &#39;node_a&#39;, &#39;node_b&#39;, &#39;node_c&#39;]</code></li>
+<li><code>node_b</code> 返回更新时，用 <code>Overwrite</code> 包裹了 <code>logs</code> 字段的值，那么当前状态的 <code>logs</code> 会被 <code>[&quot;node_b&quot;]</code> 覆盖，因此最终输出的 <code>logs</code> 字段值变成了 <code>[&#39;node_b&#39;, &#39;node_c&#39;]</code></li>
+</ul>
+</li>
+<li><code>id</code> 字段按照默认行为，保留最后一次更新的值。</li>
+</ul>
+<h2 id="3-4-Multi-Schema用法"><a href="#3-4-Multi-Schema用法" class="headerlink" title="3.4. Multi Schema用法"></a>3.4. Multi Schema用法</h2><h3 id="3-4-1-状态类型"><a href="#3-4-1-状态类型" class="headerlink" title="3.4.1. 状态类型"></a>3.4.1. 状态类型</h3><p><code>LangGraph</code> 支持在一个图中使用多个状态 Schema，用于区分图的外部输入、外部输出、内部共享状态以及节点间的临时状态。</p>
+<p>常见状态类型可以分为以下几类：</p>
+<ul>
+<li>全局状态 &#x2F; 内部状态：图内部主要使用的状态，创建 <code>StateGraph</code> 时传递给 <code>state_schema</code> 参数。它通常包含图运行过程中需要读写的大部分字段。</li>
+<li>输入状态：图对外接收输入时使用的状态，创建 <code>StateGraph</code> 时传递给 <code>input_schema</code> 参数。它用于约束调用图时允许传入哪些字段。</li>
+<li>输出状态：图最终对外返回结果时使用的状态，创建 <code>StateGraph</code> 时传递给 <code>output_schema</code> 参数。它用于约束图运行结束后只返回哪些字段。</li>
+<li>私有状态：图内部节点之间传递的临时状态，通常不作为图的输入，也不作为图的最终输出。它可以通过节点函数的入参类型注解声明，并在节点返回值中写入。</li>
+</ul>
+<p>需要注意，输入状态和输出状态主要面向图的边界，即“图如何接收外部输入”和“图如何返回外部结果”；而全局状态和私有状态主要面向图内部节点之间的数据传递。</p>
+<h3 id="3-4-2-状态之间的关系"><a href="#3-4-2-状态之间的关系" class="headerlink" title="3.4.2. 状态之间的关系"></a>3.4.2. 状态之间的关系</h3><h4 id="3-4-2-1-设计规范"><a href="#3-4-2-1-设计规范" class="headerlink" title="3.4.2.1. 设计规范"></a>3.4.2.1. 设计规范</h4><p>本节主要说明 <code>LangGraph</code> 状态设计中的规范。以下规则属于工程上的最佳实践，违反这些规范未必一定导致程序报错，但容易降低代码的可读性和可维护性。</p>
+<ol>
+<li><p>输入状态和输出状态通常应是全局状态的子集<br>输入状态描述图对外需要接收的数据，输出状态描述图最终需要返回的数据。通常情况下，它们都应该是全局状态的一部分。<br>如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">InputState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    username: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OutputState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    graph_output: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    username: <span class="built_in">str</span></span><br><span class="line">    nickname: <span class="built_in">str</span></span><br><span class="line">    graph_output: <span class="built_in">str</span></span><br></pre></td></tr></table></figure>
+
+<p>其中，<code>InputState</code> 和 <code>OutputState</code> 的所有字段均存在于 <code>OverAllState</code> 中。</p>
+</li>
+<li><p>私有状态和全局状态应尽量避免字段重名<br>私有状态的定位是图内部某些节点之间传递的临时字段。如果私有状态字段和全局状态字段重名，虽然某些情况下程序仍然可以运行，但容易让人误以为该字段是全局共享字段，从而造成理解混乱。<br>因此，推荐让私有状态字段和全局状态字段保持清晰边界。</p>
+</li>
+<li><p>节点函数应明确声明入参状态类型和返回状态类型<br>节点函数的第一个参数通常是当前节点可读取的状态。通过类型注解声明该参数，可以明确表达该节点需要读取哪些字段。<br>同时，给节点函数声明返回状态类型，也可以帮助阅读者理解该节点会更新哪些字段。<br>例如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: InputState</span>) -&gt; OverAllState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;nickname&quot;</span>: <span class="string">&quot;Dear &quot;</span> + state[<span class="string">&quot;username&quot;</span>]</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>节点函数中不应该访问入参状态类型中不存在的字段<br>节点实际接收到的状态会按照其入参类型进行裁剪。因此，如果节点入参声明为 <code>InputState</code>，就不应该在节点内部访问 <code>InputState</code> 中不存在的字段。<br>例如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: InputState</span>) -&gt; OverAllState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;nickname&quot;</span>: state[<span class="string">&quot;username&quot;</span>]</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果在该函数中访问：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">state[&quot;nickname&quot;]</span><br></pre></td></tr></table></figure>
+
+<p>而 <code>nickname</code> 不属于 <code>InputState</code>，运行时就可能抛出 <code>KeyError</code>。</p>
+</li>
+<li><p>节点函数返回的字典应尽量和返回类型注解保持一致<br>从 Python 类型注解的角度看，函数返回类型只是静态提示，运行时不会自动强制校验。<br>从 LangGraph 的运行机制看，节点返回的是对状态的部分更新，不是完整状态。只要返回字段已经被图记录为可用状态字段，LangGraph 就可以将其作为状态更新处理。<br>不过，从工程规范上讲，节点返回字典中的字段最好和函数返回类型注解保持一致，这样更利于阅读、调试和维护。</p>
+</li>
+</ol>
+<h4 id="3-4-2-2-源码层面的约束"><a href="#3-4-2-2-源码层面的约束" class="headerlink" title="3.4.2.2. 源码层面的约束"></a>3.4.2.2. 源码层面的约束</h4><p>本节从底层机制角度说明 <code>LangGraph</code> 如何记录、裁剪和更新状态。</p>
+<h5 id="3-4-2-2-1-状态的记录"><a href="#3-4-2-2-1-状态的记录" class="headerlink" title="3.4.2.2.1. 状态的记录"></a>3.4.2.2.1. 状态的记录</h5><p><code>LangGraph</code> 的状态并不是简单保存在一个普通字典中，而是会被拆分成多个可读写的状态字段。每个状态字段在底层通常对应一个 <code>Channel</code>。</p>
+<p>这些状态字段会在不同阶段被记录到状态图中。</p>
+<ol>
+<li><p><code>StateGraph</code> 记录状态字段的核心方法是 <code>_add_schema()</code><br><code>_add_schema()</code> 会解析传入的状态 Schema，并将其中声明的字段记录到图中，使这些字段成为图运行时可以读写的状态字段。</p>
+</li>
+<li><p>创建 <code>StateGraph</code> 时，会记录 <code>state_schema</code>、<code>input_schema</code> 和 <code>output_schema</code> 中的字段<br>当创建状态图时：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">builder = StateGraph(</span><br><span class="line">    OverAllState,</span><br><span class="line">    input_schema=InputState,</span><br><span class="line">    output_schema=OutputState</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>LangGraph 会解析这些 Schema，并将其中涉及的字段加入图的状态管理体系。</p>
+</li>
+<li><p>调用 <code>add_node()</code> 添加节点时，也可能记录节点入参声明的状态 Schema<br>当添加节点时，<code>LangGraph</code> 会根据节点函数第一个参数的类型注解推断该节点的输入状态类型。<br>如果这个输入状态类型之前没有被图记录过，LangGraph 也会通过 <code>_add_schema()</code> 将其加入图中。<br>这也是私有状态能够生效的原因。<br>例如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">PrivateState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    greeting: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_3</span>(<span class="params">state: PrivateState</span>) -&gt; OutputState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;graph_output&quot;</span>: state[<span class="string">&quot;greeting&quot;</span>]</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<p>当 <code>node_3</code> 被添加到图中时，<code>PrivateState</code> 中的 <code>greeting</code> 字段会被记录到图中，从而成为图内部可以传递的状态字段。</p>
+</li>
+<li><p>总结</p>
+<ul>
+<li>全局状态、输入状态、输出状态通常在创建 <code>StateGraph</code> 时被记录。</li>
+<li>私有状态通常在调用 <code>add_node()</code> 添加节点时，根据节点入参类型注解被记录。</li>
+<li>被记录后的状态字段，底层会成为图运行时可以读写的状态字段。</li>
+</ul>
+</li>
+</ol>
+<h5 id="3-4-2-2-2-状态的访问"><a href="#3-4-2-2-2-状态的访问" class="headerlink" title="3.4.2.2.2. 状态的访问"></a>3.4.2.2.2. 状态的访问</h5><ol>
+<li><p>调用图时，输入会按照 <code>input_schema</code> 进行约束<br>当调用图时：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">graph.invoke(&#123;<span class="string">&quot;username&quot;</span>: <span class="string">&quot;小黄&quot;</span>&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>如果创建图时声明了 <code>input_schema</code>，那么外部输入会按照 <code>input_schema</code> 进行约束。<br>如果没有声明 <code>input_schema</code>，则通常按照 <code>state_schema</code> 作为图的输入 Schema。<br>因此，<code>input_schema</code> 的作用不是“只让第一个节点可见”，而是约束图的外部输入结构。<br>此处的约束是指：按照 <code>schema</code> 裁剪输入，只保留 <code>schema</code> 中出现的状态字段</p>
+</li>
+<li><p>节点接收到的状态会按照节点入参类型进行裁剪<br>每个节点能读取哪些字段，主要取决于该节点第一个参数的类型注解。<br>例如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: InputState</span>) -&gt; OverAllState:</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p>此时，<code>node_1</code> 接收到的 <code>state</code> 会按照 <code>InputState</code> 进行裁剪。即使图的全局状态中还有其他字段，<code>node_1</code> 也不应该访问不属于 <code>InputState</code> 的字段。<br>如果访问了入参状态中不存在的字段，例如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">state[<span class="string">&quot;nickname&quot;</span>]</span><br></pre></td></tr></table></figure>
+
+<p>就可能抛出：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">KeyError</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>节点返回的是状态更新，而不是完整状态<br>节点函数不需要返回完整状态，只需要返回本节点想要更新的字段。<br>例如：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: InputState</span>) -&gt; OverAllState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;nickname&quot;</span>: <span class="string">&quot;Dear &quot;</span> + state[<span class="string">&quot;username&quot;</span>]</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里虽然返回类型注解是 <code>OverAllState</code>，但函数实际只返回了 <code>nickname</code> 一个字段。这是允许的，因为 LangGraph 会把节点返回值视为对状态的部分更新。</p>
+</li>
+<li><p>节点返回值的应用主要由字段名称和图中已记录的状态字段决定<br>节点返回的字典会根据字段名称写入对应状态字段，并按照该字段的 <code>Reducer</code> 规则进行合并。<br>需要注意的是，函数返回类型注解主要用于表达代码意图，不是严格的运行时写入边界。<br>也就是说，如果某个字段已经被图记录为可用状态字段，那么节点即使没有在返回类型注解中声明该字段，也可能仍然可以返回并更新它。<br>不过，为了代码清晰，仍然推荐让节点的返回值和返回类型注解保持一致。</p>
+</li>
+<li><p>最终输出会按照 <code>output_schema</code> 进行裁剪<br>图运行完成后，最终返回给外部调用方的结果会按照 <code>output_schema</code> 进行裁剪。<br>因此，<code>output_schema</code> 的作用不是“只让最后一个节点可见”，而是约束图最终对外暴露哪些字段。<br>例如，图内部状态中可能同时存在：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">username</span><br><span class="line">nickname</span><br><span class="line">greeting</span><br><span class="line">graph_output</span><br></pre></td></tr></table></figure>
+
+<p>但如果 <code>output_schema</code> 只包含：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">graph_output</span><br></pre></td></tr></table></figure>
+
+<p>那么最终 <code>graph.invoke()</code> 的返回结果就只会包含 <code>graph_output</code>。</p>
+</li>
+</ol>
+<h3 id="3-4-3-案例"><a href="#3-4-3-案例" class="headerlink" title="3.4.3. 案例"></a>3.4.3. 案例</h3><p>下面通过一个简单案例说明四类状态的定义和使用。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> TypedDict</span><br><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">InputState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    username: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OutputState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    graph_output: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    nickname: <span class="built_in">str</span></span><br><span class="line">    username: <span class="built_in">str</span></span><br><span class="line">    graph_output: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">PrivateState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    greeting: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_1</span>(<span class="params">state: InputState</span>) -&gt; OverAllState:</span><br><span class="line">    <span class="comment"># 向全局状态写入数据</span></span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;nickname&quot;</span>: <span class="string">&quot;Dear &quot;</span> + state[<span class="string">&quot;username&quot;</span>]</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; PrivateState:</span><br><span class="line">    <span class="comment"># 从全局状态读取数据，写入私有状态</span></span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;greeting&quot;</span>: state[<span class="string">&quot;nickname&quot;</span>] + <span class="string">&quot;, 早上好~&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_3</span>(<span class="params">state: PrivateState</span>) -&gt; OutputState:</span><br><span class="line">    <span class="comment"># 从私有状态读取数据，写入输出状态</span></span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;graph_output&quot;</span>: state[<span class="string">&quot;greeting&quot;</span>] + <span class="string">&quot; 很高兴认识你！&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(OverAllState,input_schema=InputState,output_schema=OutputState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_1&quot;</span>, node_1)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_2&quot;</span>, node_2)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_3&quot;</span>, node_3)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_1&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_1&quot;</span>, <span class="string">&quot;node_2&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_2&quot;</span>, <span class="string">&quot;node_3&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_3&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line"><span class="built_in">print</span>(graph.invoke(&#123;<span class="string">&quot;username&quot;</span>:<span class="string">&quot;小黄&quot;</span>&#125;))</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span> <span class="attr">&quot;graph_output&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Dear 小黄, 早上好~ 很高兴认识你！&quot;</span> <span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-4-4-案例执行过程分析"><a href="#3-4-4-案例执行过程分析" class="headerlink" title="3.4.4. 案例执行过程分析"></a>3.4.4. 案例执行过程分析</h3><p>上述案例中，各类状态的作用如下。</p>
+<h4 id="1-输入状态"><a href="#1-输入状态" class="headerlink" title="1. 输入状态"></a>1. 输入状态</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">InputState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    username: <span class="built_in">str</span></span><br></pre></td></tr></table></figure>
+
+<p><code>InputState</code> 用于约束图的外部输入。</p>
+<p>因此调用图时，只需要传入：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;&quot;username&quot;: &quot;小黄&quot;&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="2-全局状态"><a href="#2-全局状态" class="headerlink" title="2. 全局状态"></a>2. 全局状态</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    username: <span class="built_in">str</span></span><br><span class="line">    nickname: <span class="built_in">str</span></span><br><span class="line">    graph_output: <span class="built_in">str</span></span><br></pre></td></tr></table></figure>
+
+<p><code>OverAllState</code> 是图内部主要使用的状态 Schema。</p>
+<p>其中：</p>
+<ul>
+<li><code>username</code> 来自图的输入；</li>
+<li><code>nickname</code> 由 <code>node_1</code> 写入；</li>
+<li><code>graph_output</code> 由 <code>node_3</code> 写入，并最终作为图的输出返回。</li>
+</ul>
+<h4 id="3-私有状态"><a href="#3-私有状态" class="headerlink" title="3. 私有状态"></a>3. 私有状态</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">PrivateState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    greeting: <span class="built_in">str</span></span><br></pre></td></tr></table></figure>
+
+<p><code>PrivateState</code> 用于节点之间传递临时数据。</p>
+<p>在本例中：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_2</span>(<span class="params">state: OverAllState</span>) -&gt; PrivateState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;greeting&quot;</span>: state[<span class="string">&quot;nickname&quot;</span>] + <span class="string">&quot;, 早上好~&quot;</span></span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>node_2</code> 写入了 <code>greeting</code> 字段。</p>
+<p>随后：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">node_3</span>(<span class="params">state: PrivateState</span>) -&gt; OutputState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;graph_output&quot;</span>: state[<span class="string">&quot;greeting&quot;</span>] + <span class="string">&quot; 很高兴认识你！&quot;</span></span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>node_3</code> 通过 <code>PrivateState</code> 读取 <code>greeting</code> 字段，并生成最终输出。</p>
+<h4 id="4-输出状态"><a href="#4-输出状态" class="headerlink" title="4. 输出状态"></a>4. 输出状态</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">OutputState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    graph_output: <span class="built_in">str</span></span><br></pre></td></tr></table></figure>
+
+<p><code>OutputState</code> 用于约束图最终返回给外部调用方的数据。</p>
+<p>虽然图内部运行过程中还存在 <code>username</code>、<code>nickname</code>、<code>greeting</code> 等字段，但最终结果只返回：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span> <span class="attr">&quot;graph_output&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Dear 小黄, 早上好~ 很高兴认识你！&quot;</span> <span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>这是因为图创建时声明了：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">output_schema=OutputState</span><br></pre></td></tr></table></figure>
+
+<p>所以最终输出会按照 <code>OutputState</code> 进行裁剪。</p>
+<h2 id="3-5-预定义状态"><a href="#3-5-预定义状态" class="headerlink" title="3.5. 预定义状态"></a>3.5. 预定义状态</h2><h3 id="3-5-1-MessagesState"><a href="#3-5-1-MessagesState" class="headerlink" title="3.5.1. MessagesState"></a>3.5.1. MessagesState</h3><p><code>LangGraph</code> 构建的计算图通常会和 <code>LLM</code> 结合使用，而 <code>LLM</code> 在运行过程中通常需要维护一组消息列表。为了提升开发效率，<code>LangGraph</code> 官方提供了一个预定义状态类型：<code>langgraph.graph.message.MessagesState</code>。</p>
+<p>开发者可以直接继承该状态类型，并在其基础上扩展自定义状态字段。</p>
+<p>源码如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">MessagesState</span>(<span class="title class_ inherited__">TypedDict</span>):</span><br><span class="line">    messages: Annotated[<span class="built_in">list</span>[AnyMessage], add_messages]</span><br></pre></td></tr></table></figure>
+
+<p>由此可知，<code>MessagesState</code> 只有一个字段：<code>messages</code>。</p>
+<p>该字段的类型是列表，元素类型为 <code>AnyMessage</code>；同时，它通过 <code>Annotated</code> 绑定了内置 <code>Reducer</code> 函数 <code>add_messages</code>。</p>
+<p><code>add_messages</code> 的完全限定名（英文全称 <code>fully qualified name</code>）是：</p>
+<p><code>langgraph.graph.message.add_messages</code>，正是上文 3.2.2.3.2 节介绍的内置 <code>Reducer</code> 函数。</p>
+<p>示例如下：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langchain_deepseek <span class="keyword">import</span> ChatDeepSeek</span><br><span class="line"><span class="keyword">from</span> langgraph.graph <span class="keyword">import</span> StateGraph, START, END</span><br><span class="line"><span class="keyword">from</span> langgraph.graph.message <span class="keyword">import</span> MessagesState</span><br><span class="line"><span class="keyword">from</span> langchain.messages <span class="keyword">import</span> HumanMessage</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> dotenv <span class="keyword">import</span> load_dotenv</span><br><span class="line">load_dotenv(override=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line">model = ChatDeepSeek(</span><br><span class="line">    model=<span class="string">&#x27;deepseek-v4-flash&#x27;</span>,</span><br><span class="line">    extra_body=&#123;</span><br><span class="line">        <span class="string">&quot;thinking&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;disabled&quot;</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">OverAllState</span>(<span class="title class_ inherited__">MessagesState</span>):</span><br><span class="line">    username: <span class="built_in">str</span></span><br><span class="line">    output: <span class="built_in">str</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">node_a</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;messages&quot;</span>: [HumanMessage(<span class="string">&quot;你好，我是 &quot;</span> + state[<span class="string">&quot;username&quot;</span>])]</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">llm_node</span>(<span class="params">state: OverAllState</span>) -&gt; OverAllState:</span><br><span class="line">    res = model.invoke(state[<span class="string">&quot;messages&quot;</span>])</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;messages&quot;</span>: [res],</span><br><span class="line">        <span class="string">&quot;output&quot;</span>: res.content</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">builder = StateGraph(state_schema=OverAllState)</span><br><span class="line">builder.add_node(<span class="string">&quot;node_a&quot;</span>, node_a)</span><br><span class="line">builder.add_node(<span class="string">&quot;llm_node&quot;</span>, llm_node)</span><br><span class="line">builder.add_edge(START, <span class="string">&quot;node_a&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;node_a&quot;</span>, <span class="string">&quot;llm_node&quot;</span>)</span><br><span class="line">builder.add_edge(<span class="string">&quot;llm_node&quot;</span>, END)</span><br><span class="line"></span><br><span class="line">graph = builder.<span class="built_in">compile</span>()</span><br><span class="line">response = graph.invoke(&#123;<span class="string">&quot;username&quot;</span>: <span class="string">&quot;小黄&quot;</span>&#125;)</span><br><span class="line"><span class="built_in">print</span>(response)</span><br></pre></td></tr></table></figure>
+
+<p>输出如下</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;messages&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">        HumanMessage(</span><br><span class="line">            content=<span class="string">&quot;你好，我是 小黄&quot;</span><span class="punctuation">,</span></span><br><span class="line">            additional_kwargs=<span class="punctuation">&#123;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">            response_metadata=<span class="punctuation">&#123;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">            id=<span class="string">&quot;155e1ef4-5bbc-4250-b978-62a7a5918cef&quot;</span><span class="punctuation">,</span></span><br><span class="line">        )<span class="punctuation">,</span></span><br><span class="line">        AIMessage(</span><br><span class="line">            content=<span class="string">&quot;你好呀，小黄！😊 我是DeepSeek，很高兴认识你！有什么我可以帮你的吗？无论是聊天、解答问题、帮你写作、编程，还是其他任何需要，尽管告诉我吧！你名字里的“黄”是哪个黄呀？😄&quot;</span><span class="punctuation">,</span></span><br><span class="line">            additional_kwargs=<span class="punctuation">&#123;</span></span><br><span class="line">                <span class="attr">&quot;refusal&quot;</span><span class="punctuation">:</span> <span class="string">&quot;None&quot;</span><span class="punctuation">,</span></span><br><span class="line">            <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">            response_metadata=<span class="punctuation">&#123;</span></span><br><span class="line">                <span class="attr">&quot;token_usage&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">                    <span class="attr">&quot;completion_tokens&quot;</span><span class="punctuation">:</span> <span class="number">57</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="attr">&quot;prompt_tokens&quot;</span><span class="punctuation">:</span> <span class="number">10</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="attr">&quot;total_tokens&quot;</span><span class="punctuation">:</span> <span class="number">67</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="attr">&quot;completion_tokens_details&quot;</span><span class="punctuation">:</span> <span class="string">&quot;None&quot;</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="attr">&quot;prompt_tokens_details&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">                        <span class="attr">&quot;audio_tokens&quot;</span><span class="punctuation">:</span> <span class="string">&quot;None&quot;</span><span class="punctuation">,</span></span><br><span class="line">                        <span class="attr">&quot;cached_tokens&quot;</span><span class="punctuation">:</span> <span class="number">0</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="attr">&quot;prompt_cache_hit_tokens&quot;</span><span class="punctuation">:</span> <span class="number">0</span><span class="punctuation">,</span></span><br><span class="line">                    <span class="attr">&quot;prompt_cache_miss_tokens&quot;</span><span class="punctuation">:</span> <span class="number">10</span><span class="punctuation">,</span></span><br><span class="line">                <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;model_provider&quot;</span><span class="punctuation">:</span> <span class="string">&quot;deepseek&quot;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;model_name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;deepseek-v4-flash&quot;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;system_fingerprint&quot;</span><span class="punctuation">:</span> <span class="string">&quot;fp_8b330d02d0_prod0820_fp8_kvcache_20260402&quot;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;17d57633-2ffb-4af3-be87-b3d58f9acd2b&quot;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;finish_reason&quot;</span><span class="punctuation">:</span> <span class="string">&quot;stop&quot;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;logprobs&quot;</span><span class="punctuation">:</span> <span class="string">&quot;None&quot;</span><span class="punctuation">,</span></span><br><span class="line">            <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">            id=<span class="string">&quot;lc_run--019e6890-4544-7212-b4f2-aa20fc079911-0&quot;</span><span class="punctuation">,</span></span><br><span class="line">            tool_calls=<span class="punctuation">[</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">            invalid_tool_calls=<span class="punctuation">[</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">            usage_metadata=<span class="punctuation">&#123;</span></span><br><span class="line">                <span class="attr">&quot;input_tokens&quot;</span><span class="punctuation">:</span> <span class="number">10</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;output_tokens&quot;</span><span class="punctuation">:</span> <span class="number">57</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;total_tokens&quot;</span><span class="punctuation">:</span> <span class="number">67</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;input_token_details&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">                    <span class="attr">&quot;cache_read&quot;</span><span class="punctuation">:</span> <span class="number">0</span><span class="punctuation">,</span></span><br><span class="line">                <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">                <span class="attr">&quot;output_token_details&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">            <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">        )<span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;username&quot;</span><span class="punctuation">:</span> <span class="string">&quot;小黄&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;output&quot;</span><span class="punctuation">:</span> <span class="string">&quot;你好呀，小黄！😊 我是DeepSeek，很高兴认识你！有什么我可以帮你的吗？无论是聊天、解答问题、帮你写作、编程，还是其他任何需要，尽管告诉我吧！你名字里的“黄”是哪个黄呀？😄&quot;</span><span class="punctuation">,</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>上述案例中，<code>OverAllState</code> 继承了 <code>MessagesState</code>，因此可用的状态字段为</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">messages</span><br><span class="line">username</span><br><span class="line">output</span><br></pre></td></tr></table></figure>
+
+<p>只关注 <code>messages</code> 状态，执行流程如下：</p>
+<ol>
+<li><code>node_a</code> 返回一条 <code>HumanMessage</code>；</li>
+<li><code>LangGraph</code> 使用 <code>add_messages</code> 将该消息合并到 <code>messages</code> 状态字段中；</li>
+<li><code>llm_node</code> 从 <code>state[&quot;messages&quot;]</code> 中读取完整消息列表，并调用模型；</li>
+<li><code>llm_node</code> 将模型生成的 <code>AIMessage</code> 作为状态更新返回；</li>
+<li><code>LangGraph</code> 再次通过 <code>add_messages</code> 将 <code>AIMessage</code> 合并到 <code>messages</code> 中；</li>
+<li>最终状态中包含完整消息列表。</li>
+</ol>
+<p><code>MessagesState</code> 帮开发者预先定义好了 <code>messages</code> 字段及其合并规则。在构建聊天机器人、Agent、工具调用流程、多轮对话流程时，它可以提升开发效率。</p>
+<h3 id="3-5-2-AgentState"><a href="#3-5-2-AgentState" class="headerlink" title="3.5.2. AgentState"></a>3.5.2. AgentState</h3><p><code>AgentState</code> 是 <code>LangChain Agent</code> 内部使用的状态类型。由于 <code>LangChain Agent</code> 底层也是基于 <code>LangGraph</code> 运行图构建的，所以从技术上讲，开发者也可以将 <code>AgentState</code> 或其子类作为自定义 <code>LangGraph</code> 的状态类型。</p>
+<p><code>AgentState</code> 的全类名，也可以称为类的完全限定名（英文全称： <code>fully qualified class name</code>）是：<code>langchain.agents.middleware.types.AgentState</code></p>
+<p>源码如下</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">AgentState</span>(TypedDict, <span class="type">Generic</span>[ResponseT]):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;State schema for the agent.&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    messages: Required[Annotated[<span class="built_in">list</span>[AnyMessage], add_messages]]</span><br><span class="line">    jump_to: NotRequired[Annotated[JumpTo | <span class="literal">None</span>, EphemeralValue, PrivateStateAttr]]</span><br><span class="line">    structured_response: NotRequired[Annotated[ResponseT, OmitFromInput]]</span><br></pre></td></tr></table></figure>
+
+<p>该状态中主要包含三个字段。</p>
+<ol>
+<li>messages</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">messages: Required[Annotated[list[AnyMessage], add_messages]]</span><br></pre></td></tr></table></figure>
+
+<p><code>messages</code> 用于存储 Agent 运行过程中的消息列表。</p>
+<p>该字段和 <code>MessagesState</code> 中的 <code>messages</code> 字段类似，也使用 <code>add_messages</code> 作为 <code>Reducer</code>。</p>
+<ol start="2">
+<li>jump_to</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">jump_to: NotRequired[Annotated[JumpTo | None, EphemeralValue, PrivateStateAttr]]</span><br></pre></td></tr></table></figure>
+
+<p><code>jump_to</code> 是 <code>LangChain Agent</code> 内部使用的控制字段，主要服务于 Agent 中间件体系。</p>
+<p>它通常用于表示运行流程的跳转意图，例如某些中间件希望影响 Agent 后续应该进入哪个节点。</p>
+<p>需要注意的是，<code>jump_to</code> 并不是普通 LangGraph 状态图中的通用跳转机制。</p>
+<p>在自定义 <code>StateGraph</code> 中，即使状态中定义了 <code>jump_to</code> 字段，<code>LangGraph</code> 也不会因为该字段的值自动跳转到某个节点。普通 <code>LangGraph</code> 运行图如果需要控制后续流向，通常应使用：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Command(goto=<span class="string">&quot;node_name&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>见下文。</p>
+<ol start="3">
+<li>structured_response</li>
+</ol>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">structured_response: NotRequired[Annotated[ResponseT, OmitFromInput]]</span><br></pre></td></tr></table></figure>
+
+<p><code>structured_response</code> 用于存储 Agent 最终生成的结构化输出。</p>
+<p>当使用 <code>LangChain Agent</code> 的结构化输出能力时，例如指定 <code>response_format</code>，Agent 最终生成的结构化结果通常会被写入该字段。</p>
+<p>其中，<code>OmitFromInput</code> 表示该字段不应作为外部输入字段暴露给调用方，而是由 Agent 运行过程中内部生成。</p>
+<p>总体来看，<code>AgentState</code> 是专门为 LangChain Agent 运行时设计的状态类型。</p>
+<p>因此，在普通自定义 <code>LangGraph</code> 项目中，一般不建议直接基于 <code>AgentState</code> 扩展图状态。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://darling-123456.github.io/">Darling</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://darling-123456.github.io/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/">https://darling-123456.github.io/2026/10/08/agent/langgraph/01-LangGraph基础入门/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://darling-123456.github.io" target="_blank">Darlingの妙妙屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/agent/">agent</a><a class="post-meta__tags" href="/tags/langgraph/">langgraph</a></div><div class="post-share"><div class="social-share" data-image="/img/455.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/10/05/agent/langgraph/00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="尚硅谷 langgraph | 00. 环境配置"><img class="cover" src="/img/454.jpg" onerror="onerror=null;src='/img/404_default.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">尚硅谷 langgraph | 00. 环境配置</div></div><div class="info-2"><div class="info-item-1">00. 环境配置 从零开始，一步一步完成本课程所需的所有环境配置。   1. 安装 MinicondaConda 是一个包管理和环境管理工具。Miniconda 是 Conda 的精简版，只包含最基本的组件，体积小、安装快，推荐使用。 1.1 下载 Miniconda打开 Miniconda 官方下载页面：https://docs.anaconda.com/miniconda/ 根据操作系统选择对应版本：    操作系统 推荐安装包    Windows Miniconda3 Windows 64-bit（.exe 安装包）   macOS Miniconda3 macOS Apple M1 64-bit（Apple 芯片）或 macOS Intel x86 64-bit（Intel 芯片）   Linux Miniconda3 Linux 64-bit（.sh 脚本）    注意：Miniconda 自带 Python 3.13，本课程也使用 Python 3.13，无需额外调整。  1.2 Windows 安装步骤 双击下载的...</div></div></div></a><a class="pagination-related" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"><img class="cover" src="/img/456.jpg" onerror="onerror=null;src='/img/404_default.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">尚硅谷 langgraph | 02. LangGraph控制流与节点执行</div></div><div class="info-2"><div class="info-item-1">4. 控制流4.1. 顺序结构4.1.1. add_edgeadd_edge 用于在两个节点之间添加一条有向边。边是图结构中最基本的元素之一，节点之间的执行顺序、分支跳转以及循环控制，最终都依赖节点和边共同表达。 因此，在 LangGraph 中，基础的控制流结构都可以通过 add_edge 进行构建。 示例如下： 1234567891011121314151617181920212223242526272829303132from langgraph.graph import StateGraph, START, ENDfrom typing import TypedDictclass OverAllState(TypedDict):    username: str    greeting: str    output: strdef node_a(state: OverAllState) -&gt; OverAllState:    return &#123;        &quot;greeting&quot;: &quot;Dear &quot; +...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/10/05/agent/langgraph/00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" title="尚硅谷 langgraph | 00. 环境配置"><img class="cover" src="/img/454.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-05</div><div class="info-item-2">尚硅谷 langgraph | 00. 环境配置</div></div><div class="info-2"><div class="info-item-1">00. 环境配置 从零开始，一步一步完成本课程所需的所有环境配置。   1. 安装 MinicondaConda 是一个包管理和环境管理工具。Miniconda 是 Conda 的精简版，只包含最基本的组件，体积小、安装快，推荐使用。 1.1 下载 Miniconda打开 Miniconda 官方下载页面：https://docs.anaconda.com/miniconda/ 根据操作系统选择对应版本：    操作系统 推荐安装包    Windows Miniconda3 Windows 64-bit（.exe 安装包）   macOS Miniconda3 macOS Apple M1 64-bit（Apple 芯片）或 macOS Intel x86 64-bit（Intel 芯片）   Linux Miniconda3 Linux 64-bit（.sh 脚本）    注意：Miniconda 自带 Python 3.13，本课程也使用 Python 3.13，无需额外调整。  1.2 Windows 安装步骤 双击下载的...</div></div></div></a><a class="pagination-related" href="/2026/10/14/agent/langgraph/03-LangGraph%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E8%AE%B0%E5%BF%86%E7%AE%A1%E7%90%86/" title="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理"><img class="cover" src="/img/457.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-14</div><div class="info-item-2">尚硅谷 langgraph | 03. LangGraph持久化与记忆管理</div></div><div class="info-2"><div class="info-item-1">6. 持久化机制和可恢复执行6.1. 概述6.1.1. 什么是可恢复执行在工作流、Agent、任务编排系统里，可恢复执行 Durable Execution 指的是：  把一次任务执行过程中的关键进度、状态、结果保存到可靠存储中，使任务可以在中断、失败、等待外部输入后继续执行。  它解决的是“执行过程能否恢复”的问题。 例如： 123456789普通执行：开始 -&gt; A -&gt; B -&gt; C如果执行到 B 后程序挂了，重启后可能只能从 A 重新开始。可恢复执行：开始 -&gt; A   保存检查点     -&gt; B   保存检查点     -&gt; C如果执行到 B 后挂了，恢复时可以从已保存的位置继续。  所以它关注的不是“数据长期保存”本身，而是：  执行过程本身具有可恢复性。  它关心的是：系统能否记住“任务执行到了哪里、当前状态是什么、接下来应该继续执行什么”。 6.1.2. LangGraph的持久化机制6.1.2.1. 什么是LangGraph的持久化机制LangGraph...</div></div></div></a><a class="pagination-related" href="/2026/10/17/agent/langgraph/04-LangGraph%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E4%B8%8E%E9%83%A8%E7%BD%B2/" title="尚硅谷 langgraph | 04. LangGraph中断与工具与部署"><img class="cover" src="/img/458.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-17</div><div class="info-item-2">尚硅谷 langgraph | 04. LangGraph中断与工具与部署</div></div><div class="info-2"><div class="info-item-1">8. 中断LangGraph 提供了两种中断机制：  动态中断：在图的任意节点中调用 interrupt() 函数实现 它可以放在代码的任意位置，并且可以根据应用逻辑设置条件触发，所以是动态的。 动态中断提供了人机交互接口，使得调用者可以人为干预计算图的运行，是业务逻辑的一部分。  静态中断：在编译或调用状态图时通过 interrupt_before 和 interrupt_after 参数设置断点 它是在运行前确定的，不能根据业务逻辑条件触发，所以是静态的。 静态中断主要用于调试，不是业务逻辑的一部分。   8.1. 动态中断8.1.1. 概述LangGraph 的动态中断机制允许用户在图执行过程中设置暂停点，等待外部输入后再继续执行，提供了人机交互接口。 当中断触发时，LangGraph 会通过持久化机制保存当前图状态，并无限期等待直到用户恢复执行。 中断通过在任意图节点中调用 interrupt() 函数实现，该函数可以接收任何可 JSON 序列化的值，并将该值暴露给调用方。 中断触发后，调用方根据 interrupt() 暴露的信息生成反馈，重新调用图时通过...</div></div></div></a><a class="pagination-related" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"><img class="cover" src="/img/456.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-11</div><div class="info-item-2">尚硅谷 langgraph | 02. LangGraph控制流与节点执行</div></div><div class="info-2"><div class="info-item-1">4. 控制流4.1. 顺序结构4.1.1. add_edgeadd_edge 用于在两个节点之间添加一条有向边。边是图结构中最基本的元素之一，节点之间的执行顺序、分支跳转以及循环控制，最终都依赖节点和边共同表达。 因此，在 LangGraph 中，基础的控制流结构都可以通过 add_edge 进行构建。 示例如下： 1234567891011121314151617181920212223242526272829303132from langgraph.graph import StateGraph, START, ENDfrom typing import TypedDictclass OverAllState(TypedDict):    username: str    greeting: str    output: strdef node_a(state: OverAllState) -&gt; OverAllState:    return &#123;        &quot;greeting&quot;: &quot;Dear &quot; +...</div></div></div></a><a class="pagination-related" href="/2026/10/20/agent/langgraph/05-LangGraph%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" title="尚硅谷 langgraph | 05. LangGraph高级特性"><img class="cover" src="/img/459.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-20</div><div class="info-item-2">尚硅谷 langgraph | 05. LangGraph高级特性</div></div><div class="info-2"><div class="info-item-1">11. 流式执行11.1. 概述11.1.1. 什么是流式执行流式执行（Streaming Execution），是指程序在任务尚未全部完成时，就将执行过程中已经产生的中间结果、状态变化或事件持续输出给调用方，而不是等待整个任务结束后一次性返回最终结果。 简而言之：流式执行就是  边执行、边产生事件、边向调用方返回结果。  11.1.2. 什么是LangGraph的流式执行LangGraph 的流式执行是指，状态图计算过程中，将节点输出、状态更新、消息增量、自定义事件或调试信息等写入流式队列，并在特定的时机将流式队列中的信息返还给调用者。 在同步执行中，这些数据最终进入内部的同步流式队列；在异步执行中，则进入对应的异步队列。调用方通过迭代器逐条消费这些数据，因此不必等到整张图执行完毕后再获得反馈。 11.1.3. LangGraph的流式执行APILangGraph 提供了两套流式执行 API 11.1.3.1. stream/astream获取 LangGraph 执行过程中的业务数据或运行时数据  stream：同步 API astream：异步 API  调用方通过...</div></div></div></a><a class="pagination-related" href="/2026/09/05/agent/langchain/01-LangChain%E6%A6%82%E8%BF%B0/" title="尚硅谷 langchain | 第01章：LangChain 1.2 概述"><img class="cover" src="/img/444.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-05</div><div class="info-item-2">尚硅谷 langchain | 第01章：LangChain 1.2 概述</div></div><div class="info-2"><div class="info-item-1">第01章：LangChain 1.2 概述讲师：尚硅谷-宋红康 官网：尚硅谷（http://www.atguigu.com/） 1、为什么需要 LangChain？1.1 从传统应用到智能体时代 1.2 单一的大语言模型的局限性 所以要构建真正实用的 AI 应用，必须将大语言模型与外部工具、数据源和记忆机制有机结合，从而催生了 LangChain 框架的设计理念。 LangChain，是当前构建生产级 AI 智能体系统的首选。 1.3 LangChain 框架的定位 LangChain 作为大模型与应用间的中间层，可统一调用各类大模型、管理提示词与上下文，还能集成外部工具和数据源，快速搭建具备推理、行动能力的智能体。 核心定位三点：  打通大模型与外部资源：统一接口对接数据库、检索引擎、API、文件系统等； 封装底层复杂逻辑：抽象工具调用、记忆等能力，降低智能体开发难度； 支撑多智能体协作：依托 LangGraph 等生态，从单智能体拓展至多智能体协作，可构建工业级智能体。  1.4 LangChain...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Darling</div><div class="author-info-description">种一棵树最好的时间是十年前,其次是现在.</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">458</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">70</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">31</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Darling-123456"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Darling-123456" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://blog.csdn.net/m0_74795952?type=blog" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="mailto:2214050255@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">上学的第一天就在为高考做准备，谈恋爱的第一天就在为结婚做准备，工作的第一天就在为买房做准备。如果任何一个环节出了问题，结论就是“这么多年书白读了”“白白在一个人身上浪费青春”“工作了这么多年有什么用”。               ————功利主义导向的思考方式往往使我们忘却了生命的本质是一场历程。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content is-expand"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-LangGraph%E6%80%BB%E8%A7%88"><span class="toc-text">1. LangGraph总览</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-0-LangGraph%E5%92%8CLangChain%E7%9A%84%E7%89%88%E6%9C%AC%E8%BF%AD%E4%BB%A3%E5%8F%8A%E5%AE%9A%E4%BD%8D"><span class="toc-text">1.0. LangGraph和LangChain的版本迭代及定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-1-%E6%9E%84%E6%88%90%E5%9B%BE%E7%9A%84%E5%9F%BA%E6%9C%AC%E8%A6%81%E7%B4%A0"><span class="toc-text">1.1. 构成图的基本要素</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-2-%E5%9B%BE%E8%BF%90%E8%A1%8C%E8%BF%87%E7%A8%8B"><span class="toc-text">1.2. 图运行过程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-3-Graph-API-vs-Functional-API"><span class="toc-text">1.3. Graph API vs Functional API</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-1-Graph-API"><span class="toc-text">1.3.1. Graph API</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-2-Functional-API"><span class="toc-text">1.3.2. Functional API</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-3-%E4%BA%8C%E8%80%85%E7%9A%84%E6%A0%B8%E5%BF%83%E5%8C%BA%E5%88%AB"><span class="toc-text">1.3.3. 二者的核心区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-4-%E9%80%89%E5%9E%8B%E5%BB%BA%E8%AE%AE"><span class="toc-text">1.3.4. 选型建议</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-%E5%9B%BE%E7%9A%84%E5%9F%BA%E7%A1%80%E6%9E%84%E5%BB%BA%E4%B8%8E%E8%BF%90%E8%A1%8C"><span class="toc-text">2. 图的基础构建与运行</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-1-%E5%AE%9A%E4%B9%89%E7%8A%B6%E6%80%81%E5%9B%BE"><span class="toc-text">2.1. 定义状态图</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-1-%E5%AE%9A%E4%B9%89%E5%85%A8%E5%B1%80%E7%8A%B6%E6%80%81"><span class="toc-text">2.1.1. 定义全局状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-2-%E5%88%9B%E5%BB%BA%E7%8A%B6%E6%80%81%E5%9B%BE"><span class="toc-text">2.1.2. 创建状态图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-3-%E5%AE%9A%E4%B9%89%E5%9B%BE%E7%BB%93%E6%9E%84"><span class="toc-text">2.1.3. 定义图结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-3-1-%E5%AE%9A%E4%B9%89%E5%9B%BE%E8%8A%82%E7%82%B9"><span class="toc-text">2.1.3.1. 定义图节点</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-3-2-%E6%B7%BB%E5%8A%A0%E8%8A%82%E7%82%B9"><span class="toc-text">2.1.3.2. 添加节点</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-3-3-%E6%B7%BB%E5%8A%A0%E8%BE%B9"><span class="toc-text">2.1.3.3. 添加边</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-2-%E7%BC%96%E8%AF%91%E7%8A%B6%E6%80%81%E5%9B%BE"><span class="toc-text">2.2. 编译状态图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-%E8%B0%83%E7%94%A8%E7%8A%B6%E6%80%81%E5%9B%BE"><span class="toc-text">2.3. 调用状态图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-4-%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81"><span class="toc-text">2.4. 完整代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-5-%E5%9B%BE%E7%BB%93%E6%9E%84%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">2.5. 图结构可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-1-%E7%BB%98%E5%88%B6mermaid%E5%B9%B6%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81"><span class="toc-text">2.5.1. 绘制mermaid并获取源码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-2-%E7%BB%98%E5%88%B6mermaid%E5%B9%B6%E8%BD%AC%E6%8D%A2%E4%B8%BApng"><span class="toc-text">2.5.2. 绘制mermaid并转换为png</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-5-2-1-jupyter%E7%8E%AF%E5%A2%83%E4%B8%8B%E7%9B%B4%E6%8E%A5%E5%B1%95%E7%A4%BA%E5%9B%BE%E7%89%87"><span class="toc-text">2.5.2.1. jupyter环境下直接展示图片</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-5-2-2-%E4%BF%9D%E5%AD%98%E4%B8%BA%E5%9B%BE%E7%89%87%E6%96%87%E4%BB%B6"><span class="toc-text">2.5.2.2. 保存为图片文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-5-2-3-%E5%BF%AB%E6%8D%B7%E7%94%A8%E6%B3%95"><span class="toc-text">2.5.2.3. 快捷用法</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-%E5%9B%BE%E7%9A%84%E7%8A%B6%E6%80%81%EF%BC%88State%EF%BC%89%E7%AE%A1%E7%90%86"><span class="toc-text">3. 图的状态（State）管理</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-%E7%8A%B6%E6%80%81%E5%AE%9A%E4%B9%89"><span class="toc-text">3.1. 状态定义</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-1-TypedDict"><span class="toc-text">3.1.1. TypedDict</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-2-dataclass"><span class="toc-text">3.1.2. dataclass</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-3-Pydantic"><span class="toc-text">3.1.3. Pydantic</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-4-%E6%A0%A1%E9%AA%8C%E8%A1%8C%E4%B8%BA"><span class="toc-text">3.1.4. 校验行为</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-4-1-%E8%BE%93%E5%85%A5%E5%AD%97%E6%AE%B5%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-text">3.1.4.1. 输入字段不匹配</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#1-TypedDict"><span class="toc-text">1. TypedDict</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#2-dataclass"><span class="toc-text">2. dataclass</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#3-Pydantic"><span class="toc-text">3. Pydantic</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-4-2-%E8%8A%82%E7%82%B9%E8%BF%94%E5%9B%9E%E5%AD%97%E6%AE%B5%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-text">3.1.4.2. 节点返回字段不匹配</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-5-%E6%8E%A8%E8%8D%90%E7%94%A8%E6%B3%95"><span class="toc-text">3.1.5. 推荐用法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-State-Reducer"><span class="toc-text">3.2. State Reducer</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-1-%E4%BB%80%E4%B9%88%E6%98%AFState-Reducer"><span class="toc-text">3.2.1. 什么是State Reducer</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-2-%E5%A6%82%E4%BD%95%E5%AE%9A%E4%B9%89Reducer"><span class="toc-text">3.2.2. 如何定义Reducer</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#3-2-2-1-%E5%AE%9A%E4%B9%89Reducer%E5%87%BD%E6%95%B0"><span class="toc-text">3.2.2.1. 定义Reducer函数</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#3-2-2-2-%E5%B0%86Reducer%E5%92%8C%E7%8A%B6%E6%80%81%E5%AD%97%E6%AE%B5%E5%85%B3%E8%81%94"><span class="toc-text">3.2.2.2. 将Reducer和状态字段关联</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#3-2-2-3-%E5%B8%B8%E7%94%A8%E5%86%85%E7%BD%AEReducer%E5%87%BD%E6%95%B0"><span class="toc-text">3.2.2.3. 常用内置Reducer函数</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#1-operator-add"><span class="toc-text">1. operator.add</span></a></li><li class="toc-item toc-level-6"><a class="toc-link" href="#2-langgraph-graph-message-add-messages"><span class="toc-text">2. langgraph.graph.message.add_messages</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-3-%E9%BB%98%E8%AE%A4%E8%A1%8C%E4%B8%BA"><span class="toc-text">3.2.3. 默认行为</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E8%8A%82%E7%82%B9%E4%B8%AD%E8%AE%BF%E9%97%AEState"><span class="toc-text">3.3. 节点中访问State</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-1-%E5%9B%BE%E8%8A%82%E7%82%B9%E4%B8%AD%E8%AF%BB%E5%8F%96State"><span class="toc-text">3.3.1. 图节点中读取State</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-2-%E5%9B%BE%E8%8A%82%E7%82%B9%E6%9B%B4%E6%96%B0State"><span class="toc-text">3.3.2. 图节点更新State</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-3-Overwrite%E7%BB%95%E8%BF%87Reducer"><span class="toc-text">3.3.3. Overwrite绕过Reducer</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-4-Multi-Schema%E7%94%A8%E6%B3%95"><span class="toc-text">3.4. Multi Schema用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-1-%E7%8A%B6%E6%80%81%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.4.1. 状态类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-2-%E7%8A%B6%E6%80%81%E4%B9%8B%E9%97%B4%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">3.4.2. 状态之间的关系</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-2-1-%E8%AE%BE%E8%AE%A1%E8%A7%84%E8%8C%83"><span class="toc-text">3.4.2.1. 设计规范</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-2-2-%E6%BA%90%E7%A0%81%E5%B1%82%E9%9D%A2%E7%9A%84%E7%BA%A6%E6%9D%9F"><span class="toc-text">3.4.2.2. 源码层面的约束</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#3-4-2-2-1-%E7%8A%B6%E6%80%81%E7%9A%84%E8%AE%B0%E5%BD%95"><span class="toc-text">3.4.2.2.1. 状态的记录</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#3-4-2-2-2-%E7%8A%B6%E6%80%81%E7%9A%84%E8%AE%BF%E9%97%AE"><span class="toc-text">3.4.2.2.2. 状态的访问</span></a></li></ol></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-3-%E6%A1%88%E4%BE%8B"><span class="toc-text">3.4.3. 案例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-4-%E6%A1%88%E4%BE%8B%E6%89%A7%E8%A1%8C%E8%BF%87%E7%A8%8B%E5%88%86%E6%9E%90"><span class="toc-text">3.4.4. 案例执行过程分析</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-%E8%BE%93%E5%85%A5%E7%8A%B6%E6%80%81"><span class="toc-text">1. 输入状态</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E5%85%A8%E5%B1%80%E7%8A%B6%E6%80%81"><span class="toc-text">2. 全局状态</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-%E7%A7%81%E6%9C%89%E7%8A%B6%E6%80%81"><span class="toc-text">3. 私有状态</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-%E8%BE%93%E5%87%BA%E7%8A%B6%E6%80%81"><span class="toc-text">4. 输出状态</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-5-%E9%A2%84%E5%AE%9A%E4%B9%89%E7%8A%B6%E6%80%81"><span class="toc-text">3.5. 预定义状态</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-1-MessagesState"><span class="toc-text">3.5.1. MessagesState</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-2-AgentState"><span class="toc-text">3.5.2. AgentState</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/10/20/agent/langgraph/05-LangGraph%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" title="尚硅谷 langgraph | 05. LangGraph高级特性"><img src="/img/459.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 05. LangGraph高级特性"/></a><div class="content"><a class="title" href="/2026/10/20/agent/langgraph/05-LangGraph%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" title="尚硅谷 langgraph | 05. LangGraph高级特性">尚硅谷 langgraph | 05. LangGraph高级特性</a><time datetime="2026-10-20T10:00:00.000Z" title="发表于 2026-10-20 18:00:00">2026-10-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/17/agent/langgraph/04-LangGraph%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E4%B8%8E%E9%83%A8%E7%BD%B2/" title="尚硅谷 langgraph | 04. LangGraph中断与工具与部署"><img src="/img/458.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 04. LangGraph中断与工具与部署"/></a><div class="content"><a class="title" href="/2026/10/17/agent/langgraph/04-LangGraph%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E4%B8%8E%E9%83%A8%E7%BD%B2/" title="尚硅谷 langgraph | 04. LangGraph中断与工具与部署">尚硅谷 langgraph | 04. LangGraph中断与工具与部署</a><time datetime="2026-10-17T10:00:00.000Z" title="发表于 2026-10-17 18:00:00">2026-10-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/14/agent/langgraph/03-LangGraph%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E8%AE%B0%E5%BF%86%E7%AE%A1%E7%90%86/" title="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理"><img src="/img/457.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理"/></a><div class="content"><a class="title" href="/2026/10/14/agent/langgraph/03-LangGraph%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E8%AE%B0%E5%BF%86%E7%AE%A1%E7%90%86/" title="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理">尚硅谷 langgraph | 03. LangGraph持久化与记忆管理</a><time datetime="2026-10-14T10:00:00.000Z" title="发表于 2026-10-14 18:00:00">2026-10-14</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"><img src="/img/456.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"/></a><div class="content"><a class="title" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行">尚硅谷 langgraph | 02. LangGraph控制流与节点执行</a><time datetime="2026-10-11T10:00:00.000Z" title="发表于 2026-10-11 18:00:00">2026-10-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/" title="尚硅谷 langgraph | 01. LangGraph基础入门"><img src="/img/455.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 01. LangGraph基础入门"/></a><div class="content"><a class="title" href="/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/" title="尚硅谷 langgraph | 01. LangGraph基础入门">尚硅谷 langgraph | 01. LangGraph基础入门</a><time datetime="2026-10-08T10:00:00.000Z" title="发表于 2026-10-08 18:00:00">2026-10-08</time></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Darling</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.5</a></div><div class="footer_custom_text"><div class="footer-info">
+  © 2024-<script>document.write(new Date().getFullYear())</script> 
+  <a href="https://darling-123456.github.io/" style="color:#2d96bd">Darling's CodeLab</a> 
+  | 已运行 <span id="days">0</span> 天
+  <script>
+    const start = new Date('2024-12-12');
+    const now = new Date();
+    document.getElementById('days').innerHTML = 
+      Math.floor((now - start) / (1000 * 60 * 60 * 24));
+  </script>
+</div>
+</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Darling-123456/giscus-component',
+      'data-repo-id': 'R_kgDOOMRtzQ',
+      'data-category-id': 'DIC_kwDOOMRtzc4CoTsn',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script async src="https://npm.elemecdn.com/tzy-blog/lib/js/other/sakura.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-show-text" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-show-text.min.js" data-mobile="false" data-text="Never,ever,ever,give,up" data-fontsize="15px" data-random="false" async="async"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"tagMode":false,"debug":false,"model":{"jsonPath":"/live2dw/assets/shizuku.model.json"},"display":{"position":"right","width":150,"height":300,"hOffset":20,"vOffset":-20},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/"});</script></body></html>

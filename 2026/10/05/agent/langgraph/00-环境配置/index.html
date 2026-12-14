@@ -1,0 +1,750 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>尚硅谷 langgraph | 00. 环境配置 | Darlingの妙妙屋</title><meta name="author" content="Darling"><meta name="copyright" content="Darling"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="00. 环境配置 从零开始，一步一步完成本课程所需的所有环境配置。   1. 安装 MinicondaConda 是一个包管理和环境管理工具。Miniconda 是 Conda 的精简版，只包含最基本的组件，体积小、安装快，推荐使用。 1.1 下载 Miniconda打开 Miniconda 官方下载页面：https:&#x2F;&#x2F;docs.anaconda.com&#x2F;miniconda&#x2F; 根据操作系统选择对">
+<meta property="og:type" content="article">
+<meta property="og:title" content="尚硅谷 langgraph | 00. 环境配置">
+<meta property="og:url" content="https://darling-123456.github.io/2026/10/05/agent/langgraph/00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/index.html">
+<meta property="og:site_name" content="Darlingの妙妙屋">
+<meta property="og:description" content="00. 环境配置 从零开始，一步一步完成本课程所需的所有环境配置。   1. 安装 MinicondaConda 是一个包管理和环境管理工具。Miniconda 是 Conda 的精简版，只包含最基本的组件，体积小、安装快，推荐使用。 1.1 下载 Miniconda打开 Miniconda 官方下载页面：https:&#x2F;&#x2F;docs.anaconda.com&#x2F;miniconda&#x2F; 根据操作系统选择对">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://darling-123456.github.io/img/454.jpg">
+<meta property="article:published_time" content="2026-10-05T10:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T09:11:54.793Z">
+<meta property="article:author" content="Darling">
+<meta property="article:tag" content="agent">
+<meta property="article:tag" content="langgraph">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://darling-123456.github.io/img/454.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "尚硅谷 langgraph | 00. 环境配置",
+  "url": "https://darling-123456.github.io/2026/10/05/agent/langgraph/00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/",
+  "image": "https://darling-123456.github.io/img/454.jpg",
+  "datePublished": "2026-10-05T10:00:00.000Z",
+  "dateModified": "2026-12-14T09:11:54.793Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Darling",
+      "url": "https://darling-123456.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://darling-123456.github.io/2026/10/05/agent/langgraph/00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"top_n_per_article":-1,"unescape":true,"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: true,
+    post: true
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":50,"languages":{"author":"作者: Darling","link":"链接: ","source":"来源: Darlingの妙妙屋","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '尚硅谷 langgraph | 00. 环境配置',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+  window.addEventListener('load', preloader.endLoading)
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">458</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">70</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">31</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 休闲</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐汇</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片墙</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影集</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于我</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/454.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/test.jpg" alt="Logo"><span class="site-name">Darlingの妙妙屋</span></a><a class="nav-page-title" href="/"><span class="site-name">尚硅谷 langgraph | 00. 环境配置</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 休闲</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐汇</span></a></li><li><a class="site-page child" href="/Gallery/"><i class="fa-fw fas fa-images"></i><span> 照片墙</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影集</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于我</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">尚硅谷 langgraph | 00. 环境配置</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-10-05T10:00:00.000Z" title="发表于 2026-10-05 18:00:00">2026-10-05</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-14T09:11:54.793Z" title="更新于 2026-12-14 17:11:54">2026-12-14</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/langgraph/">langgraph</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3.4k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>13分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="00-环境配置"><a href="#00-环境配置" class="headerlink" title="00. 环境配置"></a>00. 环境配置</h1><blockquote>
+<p>从零开始，一步一步完成本课程所需的所有环境配置。</p>
+</blockquote>
+<hr>
+<h2 id="1-安装-Miniconda"><a href="#1-安装-Miniconda" class="headerlink" title="1. 安装 Miniconda"></a>1. 安装 Miniconda</h2><p>Conda 是一个包管理和环境管理工具。<strong>Miniconda</strong> 是 Conda 的精简版，只包含最基本的组件，体积小、安装快，推荐使用。</p>
+<h3 id="1-1-下载-Miniconda"><a href="#1-1-下载-Miniconda" class="headerlink" title="1.1 下载 Miniconda"></a>1.1 下载 Miniconda</h3><p>打开 Miniconda 官方下载页面：<br><a target="_blank" rel="noopener" href="https://docs.anaconda.com/miniconda/">https://docs.anaconda.com/miniconda/</a></p>
+<p>根据操作系统选择对应版本：</p>
+<table>
+<thead>
+<tr>
+<th>操作系统</th>
+<th>推荐安装包</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows</td>
+<td><code>Miniconda3 Windows 64-bit</code>（.exe 安装包）</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>Miniconda3 macOS Apple M1 64-bit</code>（Apple 芯片）或 <code>macOS Intel x86 64-bit</code>（Intel 芯片）</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>Miniconda3 Linux 64-bit</code>（.sh 脚本）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>注意</strong>：Miniconda 自带 Python 3.13，本课程也使用 Python 3.13，无需额外调整。</p>
+</blockquote>
+<h3 id="1-2-Windows-安装步骤"><a href="#1-2-Windows-安装步骤" class="headerlink" title="1.2 Windows 安装步骤"></a>1.2 Windows 安装步骤</h3><ol>
+<li>双击下载的 <code>Miniconda3-windows-*.exe</code>，启动安装向导</li>
+<li>点击 <strong>Next</strong> → 选择 <strong>Just Me (recommended)</strong> → Next</li>
+<li>安装路径建议保持默认（如 <code>C:\Users\你的用户名\miniconda3</code>），点击 Next</li>
+<li><strong>关键步骤</strong>：勾选以下两项：<ul>
+<li>✅ <strong>Add Miniconda3 to my PATH environment variable</strong>（将 Conda 加入系统 PATH）</li>
+<li>✅ <strong>Register Miniconda3 as my default Python 3.x</strong>（设为默认 Python）</li>
+</ul>
+</li>
+<li>点击 Install，等待安装完成</li>
+<li>安装完成后，打开 <strong>Anaconda Prompt (miniconda3)</strong>（从开始菜单搜索）</li>
+</ol>
+<p>验证安装是否成功：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conda --version</span><br><span class="line"><span class="comment"># 输出类似：conda 26.x.x</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="1-3-macOS-安装步骤"><a href="#1-3-macOS-安装步骤" class="headerlink" title="1.3 macOS 安装步骤"></a>1.3 macOS 安装步骤</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在终端中执行（以 Apple M1 芯片为例）</span></span><br><span class="line">bash ~/Downloads/Miniconda3-latest-MacOSX-arm64.sh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 按提示操作：</span></span><br><span class="line"><span class="comment">#  - 按 Enter 阅读协议</span></span><br><span class="line"><span class="comment">#  - 输入 yes 接受协议</span></span><br><span class="line"><span class="comment">#  - 确认安装路径（默认 ~/miniconda3 即可）</span></span><br><span class="line"><span class="comment">#  - 输入 yes 执行 conda init</span></span><br></pre></td></tr></table></figure>
+
+<p>安装完成后，关闭并重新打开终端，验证：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conda --version</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-Linux-安装步骤"><a href="#1-4-Linux-安装步骤" class="headerlink" title="1.4 Linux 安装步骤"></a>1.4 Linux 安装步骤</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在终端中执行</span></span><br><span class="line">bash ~/Downloads/Miniconda3-latest-Linux-x86_64.sh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 按提示操作，步骤同 macOS</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-Conda-基础操作"><a href="#2-Conda-基础操作" class="headerlink" title="2. Conda 基础操作"></a>2. Conda 基础操作</h2><p>以下是本课程会用到的 Conda 命令，有个印象即可：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>conda --version</code></td>
+<td>查看 Conda 版本</td>
+</tr>
+<tr>
+<td><code>conda info --envs</code></td>
+<td>列出所有虚拟环境</td>
+</tr>
+<tr>
+<td><code>conda create -n 环境名 python=3.10</code></td>
+<td>创建新环境</td>
+</tr>
+<tr>
+<td><code>conda activate 环境名</code></td>
+<td>激活（进入）某个环境</td>
+</tr>
+<tr>
+<td><code>conda deactivate</code></td>
+<td>退出当前环境</td>
+</tr>
+<tr>
+<td><code>conda remove -n 环境名 --all</code></td>
+<td>删除某个环境</td>
+</tr>
+<tr>
+<td><code>conda list</code></td>
+<td>列出当前环境已安装的包</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>核心概念</strong>：虚拟环境就是一个隔离的 Python 运行空间，不同环境之间互不影响。比如你可以同时拥有一个用 Python 3.13 的 <code>langgraph</code> 环境和一个用 Python 3.12 的 <code>other_project</code> 环境。</p>
+</blockquote>
+<hr>
+<h2 id="3-创建课程环境"><a href="#3-创建课程环境" class="headerlink" title="3. 创建课程环境"></a>3. 创建课程环境</h2><h3 id="3-1-创建并激活环境"><a href="#3-1-创建并激活环境" class="headerlink" title="3.1 创建并激活环境"></a>3.1 创建并激活环境</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 创建名为 langgraph 的环境，指定 Python 3.13</span></span><br><span class="line">conda create -n langgraph python=3.13</span><br><span class="line"></span><br><span class="line"><span class="comment"># 出现 Proceed ([y]/n)? 时输入 y 回车确认</span></span><br><span class="line"><span class="comment"># 等待下载和安装完成（约 1-2 分钟）</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 激活环境</span></span><br><span class="line">conda activate langgraph</span><br></pre></td></tr></table></figure>
+
+<p>激活成功后，终端提示符前面会出现 <code>(langgraph)</code>，表示当前已进入该环境：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(langgraph) C:\Users\你的用户名&gt;</span><br></pre></td></tr></table></figure>
+
+<p>验证 Python 版本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python --version</span><br><span class="line"><span class="comment"># 输出：Python 3.13.x</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-配置-pip-镜像源（中国大陆用户建议）"><a href="#3-2-配置-pip-镜像源（中国大陆用户建议）" class="headerlink" title="3.2 配置 pip 镜像源（中国大陆用户建议）"></a>3.2 配置 pip 镜像源（中国大陆用户建议）</h3><p>由于课程依赖包较多，配置国内镜像可以大幅提升下载速度：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 设置清华大学 pip 镜像源</span></span><br><span class="line">pip config <span class="built_in">set</span> global.index-url https://pypi.tuna.tsinghua.edu.cn/simple</span><br></pre></td></tr></table></figure>
+
+<p>验证配置：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pip config list</span><br><span class="line"><span class="comment"># 应看到：global.index-url=&#x27;https://pypi.tuna.tsinghua.edu.cn/simple&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>如果后续遇到镜像源不稳定，可随时恢复默认：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pip config <span class="built_in">unset</span> global.index-url</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-安装-PyCharm-并创建项目"><a href="#4-安装-PyCharm-并创建项目" class="headerlink" title="4. 安装 PyCharm 并创建项目"></a>4. 安装 PyCharm 并创建项目</h2><p>PyCharm 是 JetBrains 推出的 Python IDE，<strong>Community 版免费且功能齐全</strong>，本课程全程使用 PyCharm 进行开发和调试。</p>
+<h3 id="4-1-下载-PyCharm"><a href="#4-1-下载-PyCharm" class="headerlink" title="4.1 下载 PyCharm"></a>4.1 下载 PyCharm</h3><p>打开 PyCharm 官方下载页面：<br><a target="_blank" rel="noopener" href="https://www.jetbrains.com/pycharm/download/">https://www.jetbrains.com/pycharm/download/</a></p>
+<p>选择 <strong>PyCharm Community Edition</strong>（免费版），根据操作系统下载对应安装包：</p>
+<table>
+<thead>
+<tr>
+<th>操作系统</th>
+<th>安装包格式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows</td>
+<td><code>.exe</code> 安装包</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>.dmg</code> 磁盘映像</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>.tar.gz</code> 压缩包</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-安装步骤"><a href="#4-2-安装步骤" class="headerlink" title="4.2 安装步骤"></a>4.2 安装步骤</h3><p><strong>Windows：</strong></p>
+<ol>
+<li>双击下载的 <code>.exe</code> 安装包，启动安装向导</li>
+<li>安装路径建议保持默认（如 <code>C:\Program Files\JetBrains\PyCharm Community Edition</code>）</li>
+<li><strong>关键步骤</strong>：在安装选项中勾选：<ul>
+<li>✅ <strong>Add “Open Folder as Project”</strong>（右键菜单快捷打开项目）</li>
+<li>✅ <strong>Add launchers dir to the PATH</strong>（方便命令行启动）</li>
+</ul>
+</li>
+<li>其余选项默认即可，点击 Install，等待安装完成</li>
+<li>安装完成后，勾选 <strong>Run PyCharm</strong> → Finish，启动 PyCharm</li>
+</ol>
+<p><strong>macOS：</strong></p>
+<ol>
+<li>双击下载的 <code>.dmg</code> 文件</li>
+<li>将 PyCharm 图标拖入 <strong>Applications</strong> 文件夹</li>
+<li>从启动台打开 PyCharm</li>
+</ol>
+<h3 id="4-3-创建课程项目"><a href="#4-3-创建课程项目" class="headerlink" title="4.3 创建课程项目"></a>4.3 创建课程项目</h3><ol>
+<li><p>PyCharm 启动后，点击 <strong>New Project</strong>（新建项目）</p>
+</li>
+<li><p>在新建项目窗口中配置：</p>
+<table>
+<thead>
+<tr>
+<th>设置项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Location</strong></td>
+<td>选择一个合适的路径，末尾项目名填写 <code>langgraph</code>，如 <code>E:\code\langgraph</code></td>
+</tr>
+<tr>
+<td><strong>Create Git repo</strong></td>
+<td>❌ 不勾选（课程不涉及 Git）</td>
+</tr>
+<tr>
+<td><strong>Interpreter type</strong></td>
+<td>选择 <strong>Conda</strong>（或 <strong>Custom environment</strong> → <strong>Conda</strong>）</td>
+</tr>
+</tbody></table>
+</li>
+<li><p>Python 版本选 <strong>Python 3.13</strong>（Conda 会自动创建对应环境）</p>
+</li>
+<li><p>点击 <strong>Create</strong>，等待 PyCharm 完成项目初始化</p>
+</li>
+</ol>
+<p>创建完成后，PyCharm 生成的空项目结构如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">langgraph/          ← 项目根目录（PyCharm 自动创建）</span><br><span class="line">├── .idea/           ← PyCharm 配置文件（无需手动修改）</span><br><span class="line">└── main.py          ← 空入口文件（可删除或保留练手）</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>💡 <strong>这就是本课程的项目根目录</strong>。后续所有 <code>pip install</code>、<code>.env</code> 配置、代码文件都在这个目录下进行。<code>.idea/</code> 是 PyCharm 自动生成的配置目录，<strong>不要手动修改或提交到 Git</strong>。</p>
+</blockquote>
+<h3 id="4-4-PyCharm-终端"><a href="#4-4-PyCharm-终端" class="headerlink" title="4.4 PyCharm 终端"></a>4.4 PyCharm 终端</h3><p>PyCharm 底部的 <strong>Terminal</strong> 面板（快捷键：<code>Alt + F12</code>）会自动激活当前项目配置的 Conda 环境，终端的提示符前面会显示 <code>(langgraph)</code>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(langgraph) PS E:\code\langgraph&gt;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>👉 <strong>后续所有命令（<code>pip install</code>、<code>python</code>、<code>jupyter</code> 等）都建议在 PyCharm 的 Terminal 中执行</strong>，无需手动 <code>conda activate</code>。</p>
+</blockquote>
+<hr>
+<h2 id="5-安装课程依赖"><a href="#5-安装课程依赖" class="headerlink" title="5. 安装课程依赖"></a>5. 安装课程依赖</h2><p>课程提供了两个依赖文件，均位于 <code>2.资料/</code> 目录下：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+<th>适用阶段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>requirements.txt</code></td>
+<td>核心依赖，约 180 个包</td>
+<td>全部课程</td>
+</tr>
+<tr>
+<td><code>requirements_full.txt</code></td>
+<td>完整依赖，额外包含 Jupyter Notebook 和 <code>langgraph-cli</code> 部署工具</td>
+<td>Ch 9 及之后</td>
+</tr>
+</tbody></table>
+<h3 id="5-1-安装核心依赖"><a href="#5-1-安装核心依赖" class="headerlink" title="5.1 安装核心依赖"></a>5.1 安装核心依赖</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 确保已激活 langgraph 环境</span></span><br><span class="line">conda activate langgraph</span><br><span class="line"></span><br><span class="line"><span class="comment"># 进入项目根目录</span></span><br><span class="line"><span class="built_in">cd</span> 课程目录/langgraph</span><br><span class="line"></span><br><span class="line"><span class="comment"># 安装核心依赖</span></span><br><span class="line">pip install -r 2.资料/requirements.txt</span><br></pre></td></tr></table></figure>
+
+<p>安装过程约 5-10 分钟，会依次下载和安装约 180 个 Python 包。</p>
+<h3 id="5-2-安装完整依赖（推荐）"><a href="#5-2-安装完整依赖（推荐）" class="headerlink" title="5.2 安装完整依赖（推荐）"></a>5.2 安装完整依赖（推荐）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pip install -r 2.资料/requirements_full.txt</span><br></pre></td></tr></table></figure>
+
+<p>相比核心依赖，额外安装：</p>
+<table>
+<thead>
+<tr>
+<th>额外包</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>jupyter</code></td>
+<td>在浏览器中运行 <code>.ipynb</code> 笔记本</td>
+</tr>
+<tr>
+<td><code>langgraph-cli[inmem]</code></td>
+<td>LangGraph 本地开发服务器，用于 Ch 9 项目部署</td>
+</tr>
+</tbody></table>
+<h3 id="5-3-核心包说明"><a href="#5-3-核心包说明" class="headerlink" title="5.3 核心包说明"></a>5.3 核心包说明</h3><p>安装完成后，环境中包含以下关键包（无需手动逐个安装）：</p>
+<p><strong>LangGraph 全家桶：</strong></p>
+<table>
+<thead>
+<tr>
+<th>包名</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>langgraph</code></td>
+<td>LangGraph 核心库，构建状态图</td>
+</tr>
+<tr>
+<td><code>langgraph-prebuilt</code></td>
+<td>预置的 Agent 组件</td>
+</tr>
+<tr>
+<td><code>langgraph-checkpoint</code></td>
+<td>检查点（Checkpoint）机制</td>
+</tr>
+<tr>
+<td><code>langgraph-checkpoint-postgres</code></td>
+<td>PostgreSQL 持久化检查点</td>
+</tr>
+<tr>
+<td><code>langgraph-sdk</code></td>
+<td>LangGraph Python SDK</td>
+</tr>
+</tbody></table>
+<p><strong>LangChain 全家桶：</strong></p>
+<table>
+<thead>
+<tr>
+<th>包名</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>langchain</code></td>
+<td>LangChain 核心</td>
+</tr>
+<tr>
+<td><code>langchain-core</code></td>
+<td>LangChain 基础抽象</td>
+</tr>
+<tr>
+<td><code>langchain-community</code></td>
+<td>社区集成</td>
+</tr>
+<tr>
+<td><code>langchain-openai</code></td>
+<td>OpenAI 集成</td>
+</tr>
+<tr>
+<td><code>langchain-deepseek</code></td>
+<td>DeepSeek 集成</td>
+</tr>
+<tr>
+<td><code>langchain-anthropic</code></td>
+<td>Anthropic Claude 集成</td>
+</tr>
+</tbody></table>
+<p><strong>模型服务商 SDK：</strong></p>
+<table>
+<thead>
+<tr>
+<th>包名</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>openai</code></td>
+<td>OpenAI 官方 SDK</td>
+</tr>
+<tr>
+<td><code>anthropic</code></td>
+<td>Anthropic 官方 SDK</td>
+</tr>
+<tr>
+<td><code>dashscope</code></td>
+<td>阿里百炼（Qwen 等模型）</td>
+</tr>
+<tr>
+<td><code>tencentcloud-sdk-python</code></td>
+<td>腾讯云 SDK</td>
+</tr>
+</tbody></table>
+<p><strong>其他重要依赖：</strong></p>
+<table>
+<thead>
+<tr>
+<th>包名</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fastapi</code> &#x2F; <code>uvicorn</code></td>
+<td>Web 服务框架，部署时使用</td>
+</tr>
+<tr>
+<td><code>pydantic</code></td>
+<td>数据校验，状态定义时大量使用</td>
+</tr>
+<tr>
+<td><code>httpx</code> &#x2F; <code>httpx-sse</code></td>
+<td>HTTP 客户端 + SSE 流式支持</td>
+</tr>
+<tr>
+<td><code>loguru</code></td>
+<td>日志库</td>
+</tr>
+<tr>
+<td><code>python-dotenv</code></td>
+<td>读取 <code>.env</code> 环境变量文件</td>
+</tr>
+<tr>
+<td><code>tiktoken</code></td>
+<td>OpenAI 的 token 计数工具</td>
+</tr>
+<tr>
+<td><code>SQLAlchemy</code> &#x2F; <code>psycopg</code></td>
+<td>数据库操作，持久化时使用</td>
+</tr>
+<tr>
+<td><code>pymilvus</code></td>
+<td>Milvus 向量数据库客户端</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="6-配置-API-Key"><a href="#6-配置-API-Key" class="headerlink" title="6. 配置 API Key"></a>6. 配置 API Key</h2><p>课程示例默认使用 <strong>DeepSeek</strong> 大模型，至少需要配置 DeepSeek 的 API Key。按实际需要也可以配置其他模型服务商。</p>
+<h3 id="6-1-获取-DeepSeek-API-Key"><a href="#6-1-获取-DeepSeek-API-Key" class="headerlink" title="6.1 获取 DeepSeek API Key"></a>6.1 获取 DeepSeek API Key</h3><ol>
+<li>打开 DeepSeek 开放平台：<a target="_blank" rel="noopener" href="https://platform.deepseek.com/">https://platform.deepseek.com/</a></li>
+<li>注册 &#x2F; 登录账号</li>
+<li>进入 <strong>API Keys</strong> 页面，点击 <strong>创建 API Key</strong></li>
+<li>复制生成的 key（形如 <code>sk-xxxxxxxx</code>），注意 key <strong>只显示一次</strong>，请立即保存</li>
+</ol>
+<blockquote>
+<p>DeepSeek 是新用户注册即送 500 万 tokens 额度，足够学完整套课程。</p>
+</blockquote>
+<h3 id="6-2-创建-env-文件"><a href="#6-2-创建-env-文件" class="headerlink" title="6.2 创建 .env 文件"></a>6.2 创建 .env 文件</h3><p>在项目根目录（<code>langgraph/</code>）下新建 <code>.env</code> 文件，填入以下内容：</p>
+<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ============================================</span></span><br><span class="line"><span class="comment"># 必填：课程示例默认使用 DeepSeek 模型</span></span><br><span class="line"><span class="comment"># ============================================</span></span><br><span class="line"><span class="attr">DEEPSEEK_API_KEY</span>=<span class="string">sk-你的DeepSeek_API_Key</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment"># ============================================</span></span><br><span class="line"><span class="comment"># 可选：其他模型服务商（如需切换模型时使用）</span></span><br><span class="line"><span class="comment"># ============================================</span></span><br><span class="line"><span class="comment"># OPENAI_API_KEY=sk-你的OpenAI_API_Key</span></span><br><span class="line"><span class="comment"># ANTHROPIC_API_KEY=sk-ant-你的Anthropic_API_Key</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment"># ============================================</span></span><br><span class="line"><span class="comment"># 部署时需要（Ch 9 项目部署章节）</span></span><br><span class="line"><span class="comment"># ============================================</span></span><br><span class="line"><span class="comment"># LANGSMITH_API_KEY=lsv2-pt-你的LangSmith_API_Key</span></span><br><span class="line"><span class="comment"># LANGSMITH_TRACING=true</span></span><br><span class="line"><span class="comment"># LANGSMITH_ENDPOINT=https://api.smith.langchain.com</span></span><br><span class="line"><span class="comment"># LANGSMITH_PROJECT=&quot;langgraph-tutorial&quot;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>.env</code> 文件已在 <code>.gitignore</code> 中排除，<strong>不会被提交到 Git</strong>，可以放心保存密钥。</p>
+</blockquote>
+<h3 id="6-3-代码中如何读取-env"><a href="#6-3-代码中如何读取-env" class="headerlink" title="6.3 代码中如何读取 .env"></a>6.3 代码中如何读取 .env</h3><p>课程每个 notebook 或示例代码开头都会包含以下两行，自动加载 <code>.env</code> 中的密钥：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> dotenv <span class="keyword">import</span> load_dotenv</span><br><span class="line">load_dotenv(override=<span class="literal">True</span>)</span><br></pre></td></tr></table></figure>
+
+<p>之后创建模型客户端时，SDK 会自动从环境变量中读取对应的 API Key，无需在代码中硬编码：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langchain_deepseek <span class="keyword">import</span> ChatDeepSeek</span><br><span class="line"></span><br><span class="line"><span class="comment"># API Key 自动从 DEEPSEEK_API_KEY 环境变量读取</span></span><br><span class="line">model = ChatDeepSeek(model=<span class="string">&quot;deepseek-v4-flash&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="7-Jupyter-Notebook-配置"><a href="#7-Jupyter-Notebook-配置" class="headerlink" title="7. Jupyter Notebook 配置"></a>7. Jupyter Notebook 配置</h2><p>课程中的练习代码以 <code>.ipynb</code>（Jupyter Notebook）格式提供，位于 <code>3.代码/</code> 目录下。</p>
+<h3 id="7-1-启动-Jupyter"><a href="#7-1-启动-Jupyter" class="headerlink" title="7.1 启动 Jupyter"></a>7.1 启动 Jupyter</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 确保已激活 langgraph 环境</span></span><br><span class="line">conda activate langgraph</span><br><span class="line"></span><br><span class="line"><span class="comment"># 进入项目根目录</span></span><br><span class="line"><span class="built_in">cd</span> 课程目录/langgraph</span><br><span class="line"></span><br><span class="line"><span class="comment"># 启动 Jupyter</span></span><br><span class="line">jupyter notebook</span><br></pre></td></tr></table></figure>
+
+<p>执行后会：</p>
+<ol>
+<li>终端显示一个带 token 的本地 URL（如 <code>http://localhost:8888/?token=xxx</code>）</li>
+<li>自动打开默认浏览器，进入 Jupyter 文件管理界面</li>
+</ol>
+<h3 id="7-2-验证-Kernel"><a href="#7-2-验证-Kernel" class="headerlink" title="7.2 验证 Kernel"></a>7.2 验证 Kernel</h3><p>在 Jupyter 界面右上角或菜单栏中确认当前 Kernel 为 <code>Python (langgraph)</code>。如果不是：</p>
+<ol>
+<li>点击菜单 <strong>Kernel</strong> → <strong>Change kernel</strong> → 选择 <code>Python (langgraph)</code></li>
+</ol>
+<blockquote>
+<p>如果列表中没有 <code>Python (langgraph)</code>，说明没有创建对应的名称。在 <code>langgraph</code> 环境中重新执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">conda activate langgraph</span><br><span class="line">pip install ipykernel</span><br><span class="line">python -m ipykernel install --user --name langgraph --display-name <span class="string">&quot;Python (langgraph)&quot;</span></span><br></pre></td></tr></table></figure></blockquote>
+<hr>
+<h2 id="8-环境验证"><a href="#8-环境验证" class="headerlink" title="8. 环境验证"></a>8. 环境验证</h2><p>全部配置完成后，执行以下验证脚本，确保一切就绪。</p>
+<h3 id="8-1-基础验证"><a href="#8-1-基础验证" class="headerlink" title="8.1 基础验证"></a>8.1 基础验证</h3><p>在终端中：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 确认 Conda 版本</span></span><br><span class="line">conda --version</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 确认 Python 版本和当前环境</span></span><br><span class="line">python --version</span><br><span class="line"><span class="comment"># 输出：Python 3.13.x</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 确认当前环境</span></span><br><span class="line">conda info --envs</span><br><span class="line"><span class="comment"># langgraph 前面应有 * 号表示当前激活</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 确认关键包已安装</span></span><br><span class="line">pip show langgraph</span><br><span class="line">pip show langchain-core</span><br><span class="line">pip show langchain-deepseek</span><br><span class="line">pip show jupyter</span><br></pre></td></tr></table></figure>
+
+<h3 id="8-2-代码验证"><a href="#8-2-代码验证" class="headerlink" title="8.2 代码验证"></a>8.2 代码验证</h3><p>在 Jupyter 中新建一个 Notebook，或创建一个测试脚本 <code>test_env.py</code>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># test_env.py</span></span><br><span class="line"> </span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;环境验证开始&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;=&quot;</span> * <span class="number">40</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. Python 版本</span></span><br><span class="line"><span class="keyword">import</span> sys</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;Python 版本: <span class="subst">&#123;sys.version&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 关键包</span></span><br><span class="line"><span class="keyword">from</span> importlib.metadata <span class="keyword">import</span> version <span class="keyword">as</span> pkg_version</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;LangGraph 版本: <span class="subst">&#123;pkg_version(<span class="string">&#x27;langgraph&#x27;</span>)&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> langchain_core</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;LangChain Core 版本: <span class="subst">&#123;langchain_core.__version__&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> pydantic</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;Pydantic 版本: <span class="subst">&#123;pydantic.__version__&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. .env 加载</span></span><br><span class="line"><span class="keyword">from</span> dotenv <span class="keyword">import</span> load_dotenv</span><br><span class="line"><span class="keyword">import</span> os</span><br><span class="line">load_dotenv(override=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line">deepseek_key = os.getenv(<span class="string">&quot;DEEPSEEK_API_KEY&quot;</span>)</span><br><span class="line"><span class="keyword">if</span> deepseek_key:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;DeepSeek API Key 已配置: <span class="subst">&#123;deepseek_key[:<span class="number">8</span>]&#125;</span>...<span class="subst">&#123;deepseek_key[-<span class="number">4</span>:]&#125;</span>&quot;</span>)</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;⚠️  未检测到 DEEPSEEK_API_KEY，请在 .env 文件中配置&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 模型调用测试</span></span><br><span class="line"><span class="keyword">if</span> deepseek_key:</span><br><span class="line">    <span class="keyword">from</span> langchain_deepseek <span class="keyword">import</span> ChatDeepSeek</span><br><span class="line">    model = ChatDeepSeek(model=<span class="string">&quot;deepseek-v4-flash&quot;</span>)</span><br><span class="line">    response = model.invoke(<span class="string">&quot;回复&#x27;一切正常&#x27;四个字，不要其他内容&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;模型调用测试: <span class="subst">&#123;response.content&#125;</span>&quot;</span>)</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;⚠️  跳过模型调用测试（缺少 API Key）&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;=&quot;</span> * <span class="number">40</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;环境验证完成&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;=&quot;</span> * <span class="number">40</span>)</span><br></pre></td></tr></table></figure>
+
+<p>运行脚本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python test_env.py</span><br></pre></td></tr></table></figure>
+
+<p>如果一切正常，输出类似：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">========================================</span><br><span class="line">环境验证开始</span><br><span class="line">========================================</span><br><span class="line">Python 版本: 3.13.14</span><br><span class="line">LangGraph 版本: 1.1.2</span><br><span class="line">LangChain Core 版本: 1.2.18</span><br><span class="line">Pydantic 版本: 2.12.5</span><br><span class="line">DeepSeek API Key 已配置: sk-xxxx...xxxx</span><br><span class="line">模型调用测试: 一切正常</span><br><span class="line">========================================</span><br><span class="line">环境验证完成</span><br><span class="line">========================================</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="9-常见问题"><a href="#9-常见问题" class="headerlink" title="9. 常见问题"></a>9. 常见问题</h2><h3 id="Q1-conda-命令找不到？"><a href="#Q1-conda-命令找不到？" class="headerlink" title="Q1: conda 命令找不到？"></a>Q1: <code>conda</code> 命令找不到？</h3><p><strong>Windows</strong>：确保安装时勾选了”Add Miniconda3 to my PATH”。如果还是找不到，从开始菜单打开 <strong>Anaconda Prompt (miniconda3)</strong> 即可。</p>
+<p><strong>macOS &#x2F; Linux</strong>：执行 <code>~/miniconda3/bin/conda init</code> 后重启终端。</p>
+<h3 id="Q2-PyCharm-中找不到-Conda-环境？"><a href="#Q2-PyCharm-中找不到-Conda-环境？" class="headerlink" title="Q2: PyCharm 中找不到 Conda 环境？"></a>Q2: PyCharm 中找不到 Conda 环境？</h3><ol>
+<li>打开 <strong>File</strong> → <strong>Settings</strong> → <strong>Project: langgraph</strong> → <strong>Python Interpreter</strong></li>
+<li>点击齿轮 → <strong>Add Interpreter</strong> → <strong>Add Local Interpreter</strong></li>
+<li>选择 <strong>Conda Environment</strong> → <strong>Use existing environment</strong></li>
+<li>点击文件夹图标，浏览到 Conda 环境目录：<ul>
+<li>Windows: <code>C:\Users\你的用户名\miniconda3\envs\langgraph</code></li>
+<li>macOS&#x2F;Linux: <code>~/miniconda3/envs/langgraph</code></li>
+</ul>
+</li>
+<li>选择 <code>python.exe</code>（或 <code>python</code>），点击 OK</li>
+</ol>
+<p>如果列表中没有 <code>langgraph</code> 环境，先在 Terminal 中手动创建：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conda create -n langgraph python=3.13</span><br></pre></td></tr></table></figure>
+
+<p>创建后再回到上述步骤手动添加。</p>
+<h3 id="Q3-pip-install-速度很慢？"><a href="#Q3-pip-install-速度很慢？" class="headerlink" title="Q3: pip install 速度很慢？"></a>Q3: <code>pip install</code> 速度很慢？</h3><p>配置国内镜像源（见 3.2 节）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pip config <span class="built_in">set</span> global.index-url https://pypi.tuna.tsinghua.edu.cn/simple</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q4-安装依赖时报错-Microsoft-Visual-C-14-0-is-required？"><a href="#Q4-安装依赖时报错-Microsoft-Visual-C-14-0-is-required？" class="headerlink" title="Q4: 安装依赖时报错 Microsoft Visual C++ 14.0 is required？"></a>Q4: 安装依赖时报错 <code>Microsoft Visual C++ 14.0 is required</code>？</h3><p>部分包（如 <code>unstructured</code>）需要 C++ 编译环境。解决方案：</p>
+<ol>
+<li>下载 Visual Studio Build Tools：<a target="_blank" rel="noopener" href="https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022">https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022</a></li>
+<li>安装时勾选 <strong>“Desktop development with C++”</strong> 工作负载</li>
+<li>重新执行 <code>pip install</code></li>
+</ol>
+<p>如果不想装 C++ 工具链，也可以跳过该包的学习章节，不影响核心课程。</p>
+<h3 id="Q5-Jupyter-中找不到-Python-langgraph-Kernel？"><a href="#Q5-Jupyter-中找不到-Python-langgraph-Kernel？" class="headerlink" title="Q5: Jupyter 中找不到 Python (langgraph) Kernel？"></a>Q5: Jupyter 中找不到 <code>Python (langgraph)</code> Kernel？</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">conda activate langgraph</span><br><span class="line">pip install ipykernel</span><br><span class="line">python -m ipykernel install --user --name langgraph --display-name <span class="string">&quot;Python (langgraph)&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>重启 Jupyter 即可看到。</p>
+<h3 id="Q6-import-langgraph-报-ModuleNotFoundError？"><a href="#Q6-import-langgraph-报-ModuleNotFoundError？" class="headerlink" title="Q6: import langgraph 报 ModuleNotFoundError？"></a>Q6: <code>import langgraph</code> 报 <code>ModuleNotFoundError</code>？</h3><p>说明包没有正确安装到当前环境：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 确认当前在 langgraph 环境</span></span><br><span class="line">conda activate langgraph</span><br><span class="line"></span><br><span class="line"><span class="comment"># 确认包已安装</span></span><br><span class="line">pip show langgraph</span><br><span class="line"></span><br><span class="line"><span class="comment"># 如果未安装，重新安装</span></span><br><span class="line">pip install -r 2.资料/requirements.txt</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q7-模型调用时报-AuthenticationError？"><a href="#Q7-模型调用时报-AuthenticationError？" class="headerlink" title="Q7: 模型调用时报 AuthenticationError？"></a>Q7: 模型调用时报 <code>AuthenticationError</code>？</h3><p>检查以下三点：</p>
+<ol>
+<li><code>.env</code> 文件中是否配置了正确的 API Key</li>
+<li><code>.env</code> 文件是否在项目根目录（<code>langgraph/</code> 下）</li>
+<li>代码开头是否执行了 <code>load_dotenv(override=True)</code></li>
+</ol>
+<h3 id="Q8-想把环境恢复到初始状态？"><a href="#Q8-想把环境恢复到初始状态？" class="headerlink" title="Q8: 想把环境恢复到初始状态？"></a>Q8: 想把环境恢复到初始状态？</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 退出当前环境</span></span><br><span class="line">conda deactivate</span><br><span class="line"></span><br><span class="line"><span class="comment"># 删除并重建</span></span><br><span class="line">conda remove -n langgraph --all</span><br><span class="line">conda create -n langgraph python=3.13</span><br><span class="line">conda activate langgraph</span><br><span class="line">pip install -r 2.资料/requirements_full.txt</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-环境配置检查清单"><a href="#10-环境配置检查清单" class="headerlink" title="10. 环境配置检查清单"></a>10. 环境配置检查清单</h2><p>在开始第一章之前，逐项确认：</p>
+<ul>
+<li><input disabled="" type="checkbox"> Miniconda 已安装，<code>conda --version</code> 正常输出</li>
+<li><input disabled="" type="checkbox"> PyCharm Community Edition 已安装</li>
+<li><input disabled="" type="checkbox"> <code>langgraph</code> 项目已通过 PyCharm 创建</li>
+<li><input disabled="" type="checkbox"> PyCharm 解释器已配置为 Conda <code>langgraph</code> 环境（Python 3.13）</li>
+<li><input disabled="" type="checkbox"> 核心依赖已安装（<code>requirements.txt</code>）</li>
+<li><input disabled="" type="checkbox"> Jupyter 已安装并能正常启动</li>
+<li><input disabled="" type="checkbox"> <code>.env</code> 文件已创建，<code>DEEPSEEK_API_KEY</code> 已填写</li>
+<li><input disabled="" type="checkbox"> DeepSeek API Key 有可用额度</li>
+<li><input disabled="" type="checkbox"> 验证脚本全部通过</li>
+</ul>
+<p>全部打勾后，就可以进入 <a href="./01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8.md">01-LangGraph基础入门</a> 开始学习了。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://darling-123456.github.io/">Darling</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://darling-123456.github.io/2026/10/05/agent/langgraph/00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/">https://darling-123456.github.io/2026/10/05/agent/langgraph/00-环境配置/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://darling-123456.github.io" target="_blank">Darlingの妙妙屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/agent/">agent</a><a class="post-meta__tags" href="/tags/langgraph/">langgraph</a></div><div class="post-share"><div class="social-share" data-image="/img/454.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/10/02/agent/langchain/10-RAG/" title="尚硅谷 langchain | 第10章：RAG（Retrieval）"><img class="cover" src="/img/453.jpg" onerror="onerror=null;src='/img/404_default.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">尚硅谷 langchain | 第10章：RAG（Retrieval）</div></div><div class="info-2"><div class="info-item-1">第10章：RAG（Retrieval）讲师：尚硅谷-宋红康 官网：尚硅谷 Retrieval直接翻译过来即“检索”，本章Retrieval模块包括与检索步骤相关的所有内容，例如数据的获取、切分、向量化、向量存储、向量检索等模块。 官方文档地址：https://docs.langchain.com/oss/python/langchain/retrieval 1、Retrieval模块的设计意义1.1 大模型的局限1）知识滞后 LLM 训练数据有截止日期，无法及时反映最新的信息或动态变化。比如：难以应对诸如“请推荐当前热门影片”等时间敏感性问题。 2）知识缺失 大型语言模型（LLM）的训练依赖于网络上海量公开的静态数据，而某些特定领域（如企业内部资料、专有技术文档等）或你的私有数据是缺乏的，导致模型回复时生成不准确甚至虚构的回复。 3）幻觉 LLM 在生成回答时，可能会“胡言乱语” ，这种现象称之为 LLM...</div></div></div></a><a class="pagination-related" href="/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/" title="尚硅谷 langgraph | 01. LangGraph基础入门"><img class="cover" src="/img/455.jpg" onerror="onerror=null;src='/img/404_default.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">尚硅谷 langgraph | 01. LangGraph基础入门</div></div><div class="info-2"><div class="info-item-1">1. LangGraph总览LangGraph 运行时底层基于自研的 Pregel 运行时，其核心思想借鉴了 Google Pregel 计算模型，用于组织和执行复杂的图计算流程。 1.0. LangGraph和LangChain的版本迭代及定位LangChain 1.x 的定位发生了明显变化：旧式 Chain、Retriever、Memory 等组件被迁移至 langchain-classic；LCEL 保留为 langchain-core 的底层组合机制，但不再是主要开发入口。 LangChain 1.x 现在聚焦于 Agent 开发，核心入口是 create_agent，围绕 Agent 提供模型、工具、消息、结构化输出、Middleware&#96; 和记忆管理等高层抽象。 LangGraph 是更底层的编排框架与 Agent Runtime，负责复杂工作流和有状态 Agent 的执行，提供持久化、流式输出、Durable Execution、Human-in-the-loop 等运行时能力。create_agent 底层基于 LangGraph&#96;...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/" title="尚硅谷 langgraph | 01. LangGraph基础入门"><img class="cover" src="/img/455.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-08</div><div class="info-item-2">尚硅谷 langgraph | 01. LangGraph基础入门</div></div><div class="info-2"><div class="info-item-1">1. LangGraph总览LangGraph 运行时底层基于自研的 Pregel 运行时，其核心思想借鉴了 Google Pregel 计算模型，用于组织和执行复杂的图计算流程。 1.0. LangGraph和LangChain的版本迭代及定位LangChain 1.x 的定位发生了明显变化：旧式 Chain、Retriever、Memory 等组件被迁移至 langchain-classic；LCEL 保留为 langchain-core 的底层组合机制，但不再是主要开发入口。 LangChain 1.x 现在聚焦于 Agent 开发，核心入口是 create_agent，围绕 Agent 提供模型、工具、消息、结构化输出、Middleware&#96; 和记忆管理等高层抽象。 LangGraph 是更底层的编排框架与 Agent Runtime，负责复杂工作流和有状态 Agent 的执行，提供持久化、流式输出、Durable Execution、Human-in-the-loop 等运行时能力。create_agent 底层基于 LangGraph&#96;...</div></div></div></a><a class="pagination-related" href="/2026/10/14/agent/langgraph/03-LangGraph%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E8%AE%B0%E5%BF%86%E7%AE%A1%E7%90%86/" title="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理"><img class="cover" src="/img/457.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-14</div><div class="info-item-2">尚硅谷 langgraph | 03. LangGraph持久化与记忆管理</div></div><div class="info-2"><div class="info-item-1">6. 持久化机制和可恢复执行6.1. 概述6.1.1. 什么是可恢复执行在工作流、Agent、任务编排系统里，可恢复执行 Durable Execution 指的是：  把一次任务执行过程中的关键进度、状态、结果保存到可靠存储中，使任务可以在中断、失败、等待外部输入后继续执行。  它解决的是“执行过程能否恢复”的问题。 例如： 123456789普通执行：开始 -&gt; A -&gt; B -&gt; C如果执行到 B 后程序挂了，重启后可能只能从 A 重新开始。可恢复执行：开始 -&gt; A   保存检查点     -&gt; B   保存检查点     -&gt; C如果执行到 B 后挂了，恢复时可以从已保存的位置继续。  所以它关注的不是“数据长期保存”本身，而是：  执行过程本身具有可恢复性。  它关心的是：系统能否记住“任务执行到了哪里、当前状态是什么、接下来应该继续执行什么”。 6.1.2. LangGraph的持久化机制6.1.2.1. 什么是LangGraph的持久化机制LangGraph...</div></div></div></a><a class="pagination-related" href="/2026/10/17/agent/langgraph/04-LangGraph%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E4%B8%8E%E9%83%A8%E7%BD%B2/" title="尚硅谷 langgraph | 04. LangGraph中断与工具与部署"><img class="cover" src="/img/458.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-17</div><div class="info-item-2">尚硅谷 langgraph | 04. LangGraph中断与工具与部署</div></div><div class="info-2"><div class="info-item-1">8. 中断LangGraph 提供了两种中断机制：  动态中断：在图的任意节点中调用 interrupt() 函数实现 它可以放在代码的任意位置，并且可以根据应用逻辑设置条件触发，所以是动态的。 动态中断提供了人机交互接口，使得调用者可以人为干预计算图的运行，是业务逻辑的一部分。  静态中断：在编译或调用状态图时通过 interrupt_before 和 interrupt_after 参数设置断点 它是在运行前确定的，不能根据业务逻辑条件触发，所以是静态的。 静态中断主要用于调试，不是业务逻辑的一部分。   8.1. 动态中断8.1.1. 概述LangGraph 的动态中断机制允许用户在图执行过程中设置暂停点，等待外部输入后再继续执行，提供了人机交互接口。 当中断触发时，LangGraph 会通过持久化机制保存当前图状态，并无限期等待直到用户恢复执行。 中断通过在任意图节点中调用 interrupt() 函数实现，该函数可以接收任何可 JSON 序列化的值，并将该值暴露给调用方。 中断触发后，调用方根据 interrupt() 暴露的信息生成反馈，重新调用图时通过...</div></div></div></a><a class="pagination-related" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"><img class="cover" src="/img/456.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-11</div><div class="info-item-2">尚硅谷 langgraph | 02. LangGraph控制流与节点执行</div></div><div class="info-2"><div class="info-item-1">4. 控制流4.1. 顺序结构4.1.1. add_edgeadd_edge 用于在两个节点之间添加一条有向边。边是图结构中最基本的元素之一，节点之间的执行顺序、分支跳转以及循环控制，最终都依赖节点和边共同表达。 因此，在 LangGraph 中，基础的控制流结构都可以通过 add_edge 进行构建。 示例如下： 1234567891011121314151617181920212223242526272829303132from langgraph.graph import StateGraph, START, ENDfrom typing import TypedDictclass OverAllState(TypedDict):    username: str    greeting: str    output: strdef node_a(state: OverAllState) -&gt; OverAllState:    return &#123;        &quot;greeting&quot;: &quot;Dear &quot; +...</div></div></div></a><a class="pagination-related" href="/2026/10/20/agent/langgraph/05-LangGraph%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" title="尚硅谷 langgraph | 05. LangGraph高级特性"><img class="cover" src="/img/459.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-20</div><div class="info-item-2">尚硅谷 langgraph | 05. LangGraph高级特性</div></div><div class="info-2"><div class="info-item-1">11. 流式执行11.1. 概述11.1.1. 什么是流式执行流式执行（Streaming Execution），是指程序在任务尚未全部完成时，就将执行过程中已经产生的中间结果、状态变化或事件持续输出给调用方，而不是等待整个任务结束后一次性返回最终结果。 简而言之：流式执行就是  边执行、边产生事件、边向调用方返回结果。  11.1.2. 什么是LangGraph的流式执行LangGraph 的流式执行是指，状态图计算过程中，将节点输出、状态更新、消息增量、自定义事件或调试信息等写入流式队列，并在特定的时机将流式队列中的信息返还给调用者。 在同步执行中，这些数据最终进入内部的同步流式队列；在异步执行中，则进入对应的异步队列。调用方通过迭代器逐条消费这些数据，因此不必等到整张图执行完毕后再获得反馈。 11.1.3. LangGraph的流式执行APILangGraph 提供了两套流式执行 API 11.1.3.1. stream/astream获取 LangGraph 执行过程中的业务数据或运行时数据  stream：同步 API astream：异步 API  调用方通过...</div></div></div></a><a class="pagination-related" href="/2026/09/05/agent/langchain/01-LangChain%E6%A6%82%E8%BF%B0/" title="尚硅谷 langchain | 第01章：LangChain 1.2 概述"><img class="cover" src="/img/444.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-05</div><div class="info-item-2">尚硅谷 langchain | 第01章：LangChain 1.2 概述</div></div><div class="info-2"><div class="info-item-1">第01章：LangChain 1.2 概述讲师：尚硅谷-宋红康 官网：尚硅谷（http://www.atguigu.com/） 1、为什么需要 LangChain？1.1 从传统应用到智能体时代 1.2 单一的大语言模型的局限性 所以要构建真正实用的 AI 应用，必须将大语言模型与外部工具、数据源和记忆机制有机结合，从而催生了 LangChain 框架的设计理念。 LangChain，是当前构建生产级 AI 智能体系统的首选。 1.3 LangChain 框架的定位 LangChain 作为大模型与应用间的中间层，可统一调用各类大模型、管理提示词与上下文，还能集成外部工具和数据源，快速搭建具备推理、行动能力的智能体。 核心定位三点：  打通大模型与外部资源：统一接口对接数据库、检索引擎、API、文件系统等； 封装底层复杂逻辑：抽象工具调用、记忆等能力，降低智能体开发难度； 支撑多智能体协作：依托 LangGraph 等生态，从单智能体拓展至多智能体协作，可构建工业级智能体。  1.4 LangChain...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Darling</div><div class="author-info-description">种一棵树最好的时间是十年前,其次是现在.</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">458</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">70</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">31</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Darling-123456"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Darling-123456" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://blog.csdn.net/m0_74795952?type=blog" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="mailto:2214050255@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">上学的第一天就在为高考做准备，谈恋爱的第一天就在为结婚做准备，工作的第一天就在为买房做准备。如果任何一个环节出了问题，结论就是“这么多年书白读了”“白白在一个人身上浪费青春”“工作了这么多年有什么用”。               ————功利主义导向的思考方式往往使我们忘却了生命的本质是一场历程。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content is-expand"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#00-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">00. 环境配置</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%AE%89%E8%A3%85-Miniconda"><span class="toc-text">1. 安装 Miniconda</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%8B%E8%BD%BD-Miniconda"><span class="toc-text">1.1 下载 Miniconda</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-Windows-%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="toc-text">1.2 Windows 安装步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-macOS-%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="toc-text">1.3 macOS 安装步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-Linux-%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="toc-text">1.4 Linux 安装步骤</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Conda-%E5%9F%BA%E7%A1%80%E6%93%8D%E4%BD%9C"><span class="toc-text">2. Conda 基础操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%88%9B%E5%BB%BA%E8%AF%BE%E7%A8%8B%E7%8E%AF%E5%A2%83"><span class="toc-text">3. 创建课程环境</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%88%9B%E5%BB%BA%E5%B9%B6%E6%BF%80%E6%B4%BB%E7%8E%AF%E5%A2%83"><span class="toc-text">3.1 创建并激活环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E9%85%8D%E7%BD%AE-pip-%E9%95%9C%E5%83%8F%E6%BA%90%EF%BC%88%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86%E7%94%A8%E6%88%B7%E5%BB%BA%E8%AE%AE%EF%BC%89"><span class="toc-text">3.2 配置 pip 镜像源（中国大陆用户建议）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%AE%89%E8%A3%85-PyCharm-%E5%B9%B6%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE"><span class="toc-text">4. 安装 PyCharm 并创建项目</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E4%B8%8B%E8%BD%BD-PyCharm"><span class="toc-text">4.1 下载 PyCharm</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="toc-text">4.2 安装步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E5%88%9B%E5%BB%BA%E8%AF%BE%E7%A8%8B%E9%A1%B9%E7%9B%AE"><span class="toc-text">4.3 创建课程项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-PyCharm-%E7%BB%88%E7%AB%AF"><span class="toc-text">4.4 PyCharm 终端</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%AE%89%E8%A3%85%E8%AF%BE%E7%A8%8B%E4%BE%9D%E8%B5%96"><span class="toc-text">5. 安装课程依赖</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E5%AE%89%E8%A3%85%E6%A0%B8%E5%BF%83%E4%BE%9D%E8%B5%96"><span class="toc-text">5.1 安装核心依赖</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E5%AE%89%E8%A3%85%E5%AE%8C%E6%95%B4%E4%BE%9D%E8%B5%96%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">5.2 安装完整依赖（推荐）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E6%A0%B8%E5%BF%83%E5%8C%85%E8%AF%B4%E6%98%8E"><span class="toc-text">5.3 核心包说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E9%85%8D%E7%BD%AE-API-Key"><span class="toc-text">6. 配置 API Key</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E8%8E%B7%E5%8F%96-DeepSeek-API-Key"><span class="toc-text">6.1 获取 DeepSeek API Key</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E5%88%9B%E5%BB%BA-env-%E6%96%87%E4%BB%B6"><span class="toc-text">6.2 创建 .env 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%A6%82%E4%BD%95%E8%AF%BB%E5%8F%96-env"><span class="toc-text">6.3 代码中如何读取 .env</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-Jupyter-Notebook-%E9%85%8D%E7%BD%AE"><span class="toc-text">7. Jupyter Notebook 配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E5%90%AF%E5%8A%A8-Jupyter"><span class="toc-text">7.1 启动 Jupyter</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E9%AA%8C%E8%AF%81-Kernel"><span class="toc-text">7.2 验证 Kernel</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E7%8E%AF%E5%A2%83%E9%AA%8C%E8%AF%81"><span class="toc-text">8. 环境验证</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E5%9F%BA%E7%A1%80%E9%AA%8C%E8%AF%81"><span class="toc-text">8.1 基础验证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E4%BB%A3%E7%A0%81%E9%AA%8C%E8%AF%81"><span class="toc-text">8.2 代码验证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-text">9. 常见问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Q1-conda-%E5%91%BD%E4%BB%A4%E6%89%BE%E4%B8%8D%E5%88%B0%EF%BC%9F"><span class="toc-text">Q1: conda 命令找不到？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q2-PyCharm-%E4%B8%AD%E6%89%BE%E4%B8%8D%E5%88%B0-Conda-%E7%8E%AF%E5%A2%83%EF%BC%9F"><span class="toc-text">Q2: PyCharm 中找不到 Conda 环境？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q3-pip-install-%E9%80%9F%E5%BA%A6%E5%BE%88%E6%85%A2%EF%BC%9F"><span class="toc-text">Q3: pip install 速度很慢？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q4-%E5%AE%89%E8%A3%85%E4%BE%9D%E8%B5%96%E6%97%B6%E6%8A%A5%E9%94%99-Microsoft-Visual-C-14-0-is-required%EF%BC%9F"><span class="toc-text">Q4: 安装依赖时报错 Microsoft Visual C++ 14.0 is required？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q5-Jupyter-%E4%B8%AD%E6%89%BE%E4%B8%8D%E5%88%B0-Python-langgraph-Kernel%EF%BC%9F"><span class="toc-text">Q5: Jupyter 中找不到 Python (langgraph) Kernel？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q6-import-langgraph-%E6%8A%A5-ModuleNotFoundError%EF%BC%9F"><span class="toc-text">Q6: import langgraph 报 ModuleNotFoundError？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q7-%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%E6%97%B6%E6%8A%A5-AuthenticationError%EF%BC%9F"><span class="toc-text">Q7: 模型调用时报 AuthenticationError？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q8-%E6%83%B3%E6%8A%8A%E7%8E%AF%E5%A2%83%E6%81%A2%E5%A4%8D%E5%88%B0%E5%88%9D%E5%A7%8B%E7%8A%B6%E6%80%81%EF%BC%9F"><span class="toc-text">Q8: 想把环境恢复到初始状态？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="toc-text">10. 环境配置检查清单</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/10/20/agent/langgraph/05-LangGraph%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" title="尚硅谷 langgraph | 05. LangGraph高级特性"><img src="/img/459.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 05. LangGraph高级特性"/></a><div class="content"><a class="title" href="/2026/10/20/agent/langgraph/05-LangGraph%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7/" title="尚硅谷 langgraph | 05. LangGraph高级特性">尚硅谷 langgraph | 05. LangGraph高级特性</a><time datetime="2026-10-20T10:00:00.000Z" title="发表于 2026-10-20 18:00:00">2026-10-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/17/agent/langgraph/04-LangGraph%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E4%B8%8E%E9%83%A8%E7%BD%B2/" title="尚硅谷 langgraph | 04. LangGraph中断与工具与部署"><img src="/img/458.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 04. LangGraph中断与工具与部署"/></a><div class="content"><a class="title" href="/2026/10/17/agent/langgraph/04-LangGraph%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E4%B8%8E%E9%83%A8%E7%BD%B2/" title="尚硅谷 langgraph | 04. LangGraph中断与工具与部署">尚硅谷 langgraph | 04. LangGraph中断与工具与部署</a><time datetime="2026-10-17T10:00:00.000Z" title="发表于 2026-10-17 18:00:00">2026-10-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/14/agent/langgraph/03-LangGraph%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E8%AE%B0%E5%BF%86%E7%AE%A1%E7%90%86/" title="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理"><img src="/img/457.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理"/></a><div class="content"><a class="title" href="/2026/10/14/agent/langgraph/03-LangGraph%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E8%AE%B0%E5%BF%86%E7%AE%A1%E7%90%86/" title="尚硅谷 langgraph | 03. LangGraph持久化与记忆管理">尚硅谷 langgraph | 03. LangGraph持久化与记忆管理</a><time datetime="2026-10-14T10:00:00.000Z" title="发表于 2026-10-14 18:00:00">2026-10-14</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"><img src="/img/456.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 02. LangGraph控制流与节点执行"/></a><div class="content"><a class="title" href="/2026/10/11/agent/langgraph/02-LangGraph%E6%8E%A7%E5%88%B6%E6%B5%81%E4%B8%8E%E8%8A%82%E7%82%B9%E6%89%A7%E8%A1%8C/" title="尚硅谷 langgraph | 02. LangGraph控制流与节点执行">尚硅谷 langgraph | 02. LangGraph控制流与节点执行</a><time datetime="2026-10-11T10:00:00.000Z" title="发表于 2026-10-11 18:00:00">2026-10-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/" title="尚硅谷 langgraph | 01. LangGraph基础入门"><img src="/img/455.jpg" onerror="this.onerror=null;this.src='/img/404_default.jpg'" alt="尚硅谷 langgraph | 01. LangGraph基础入门"/></a><div class="content"><a class="title" href="/2026/10/08/agent/langgraph/01-LangGraph%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/" title="尚硅谷 langgraph | 01. LangGraph基础入门">尚硅谷 langgraph | 01. LangGraph基础入门</a><time datetime="2026-10-08T10:00:00.000Z" title="发表于 2026-10-08 18:00:00">2026-10-08</time></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By Darling</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.5</a></div><div class="footer_custom_text"><div class="footer-info">
+  © 2024-<script>document.write(new Date().getFullYear())</script> 
+  <a href="https://darling-123456.github.io/" style="color:#2d96bd">Darling's CodeLab</a> 
+  | 已运行 <span id="days">0</span> 天
+  <script>
+    const start = new Date('2024-12-12');
+    const now = new Date();
+    document.getElementById('days').innerHTML = 
+      Math.floor((now - start) / (1000 * 60 * 60 * 24));
+  </script>
+</div>
+</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Darling-123456/giscus-component',
+      'data-repo-id': 'R_kgDOOMRtzQ',
+      'data-category-id': 'DIC_kwDOOMRtzc4CoTsn',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !true) {
+    if (true) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script async src="https://npm.elemecdn.com/tzy-blog/lib/js/other/sakura.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-show-text" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-show-text.min.js" data-mobile="false" data-text="Never,ever,ever,give,up" data-fontsize="15px" data-random="false" async="async"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"tagMode":false,"debug":false,"model":{"jsonPath":"/live2dw/assets/shizuku.model.json"},"display":{"position":"right","width":150,"height":300,"hOffset":20,"vOffset":-20},"mobile":{"show":false},"log":false,"pluginJsPath":"lib/","pluginModelPath":"assets/","pluginRootPath":"live2dw/"});</script></body></html>
